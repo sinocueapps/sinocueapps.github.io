@@ -1,0 +1,68 @@
+LECTORUM IMPERIALIS · CATÁLOGO DE ARTÍCULOS
+============================================
+
+QUÉ ES
+Esta carpeta contiene los textos que lee en voz alta la app Lectorum Imperialis, de SINOCUE.
+La app los consulta aquí en directo, igual que antes los consultaba en la wiki.
+Es un proyecto gratuito y no oficial, hecho por aficionados para aficionados: no tiene anuncios ni compras.
+
+PROCEDENCIA Y AUTORES
+Los textos proceden de Wikihammer 40k (https://warhammer40k.fandom.com/es) y los ha escrito su
+comunidad de editores. Los autores de cada artículo figuran en su historial de ediciones:
+  https://warhammer40k.fandom.com/es/wiki/<título del artículo>?action=history
+Se han obtenido de la copia oficial de la base de datos que ofrece Fandom
+(Especial:Estadísticas › Páginas actuales), con fecha del 31 de agosto de 2026.
+
+LICENCIA
+Estos textos se distribuyen bajo la licencia Creative Commons Reconocimiento-CompartirIgual 3.0
+(CC BY-SA 3.0): https://creativecommons.org/licenses/by-sa/3.0/deed.es
+Puedes copiarlos, redistribuirlos y adaptarlos citando su procedencia y manteniendo la misma licencia.
+
+CAMBIOS RESPECTO AL ORIGINAL
+Para leerlos en voz alta, los textos se han convertido a HTML sencillo:
+  - se han quitado las imágenes, las fichas, las tablas, las notas al pie y los avisos de mantenimiento;
+  - se han quitado las citas de libros y relatos (las citas en recuadro, los fragmentos de relato,
+    las secciones «Citas» y las páginas de citas), porque suelen ser texto de los libros de
+    Games Workshop y no de los editores de la wiki;
+  - se ha dejado fuera el Material No Oficial (relatos y trasfondo inventado por fans).
+El contenido de los artículos no se ha reescrito.
+
+AVISO
+Proyecto de aficionados para aficionados, no oficial, sin relación con Games Workshop ni con Fandom, que no lo patrocinan
+ni lo respaldan. Games Workshop, Warhammer, Warhammer 40,000, 40K, Space Marine, The Horus Heresy, el logotipo del águila bicéfala y todos los nombres, personajes, lugares, imágenes y logotipos asociados son ® o ™, y/o © Games Workshop Limited, registrados de forma variable en todo el mundo. Se mencionan solo como referencia, sin intención de cuestionar su titularidad.
+Si eres titular de algún derecho y quieres comentar algo sobre este contenido, escribe a
+sinocue.apps@gmail.com.
+
+ARCHIVOS
+  index.json                el buscador: títulos, categorías, palabras, comienzo de cada artículo y redirecciones
+  a/xx/<id>.json            un archivo por artículo (10.328, repartidos en 256 carpetas)
+  lista_de_articulos.txt    qué archivo es cada artículo (para quitar o cambiar uno)
+
+------------------------------------------------------------------------------------------
+CÓMO SUBIRLO (solo para SINOCUE)
+
+Son más de 10.000 archivos y la web de GitHub solo deja subir 100 de golpe, así que se usa
+GitHub Desktop (gratis). Solo hay que hacerlo una vez; después basta con repetir los pasos 4 a 6.
+
+1. Instala GitHub Desktop desde https://desktop.github.com y entra con tu cuenta de GitHub.
+2. File › Clone repository › pestaña GitHub.com › elige «sinocueapps/sinocueapps.github.io»
+   › Local path: una carpeta de tu ordenador (por ejemplo Documentos) › Clone.
+3. Se crea en tu ordenador la carpeta «sinocueapps.github.io» con lo que ya tienes publicado
+   (por ejemplo, las políticas de privacidad).
+4. Copia dentro de esa carpeta la carpeta «lectorum» entera (esta, la del zip).
+   Si ya había una carpeta «lectorum» de antes, bórrala primero y luego copia la nueva.
+   Tiene que quedar así:  sinocueapps.github.io/lectorum/index.json
+5. Vuelve a GitHub Desktop: verás a la izquierda los archivos nuevos. Abajo, en «Summary»,
+   escribe por ejemplo «Catálogo de Lectorum» y pulsa «Commit to main».
+6. Pulsa «Push origin» (arriba). Tarda un poco, son unos 100 MB.
+7. Espera unos minutos y comprueba que abre:
+     https://sinocueapps.github.io/lectorum/index.json
+     https://sinocueapps.github.io/lectorum/a/b4/b43fc25cf7bc.json   (el artículo «Horus»)
+
+QUITAR O CAMBIAR UN ARTÍCULO
+- Busca su título en lista_de_articulos.txt: te dice qué archivo es.
+- Para quitarlo: bórralo (en GitHub Desktop, borra el archivo en tu carpeta, Commit y Push; o en la
+  web de GitHub: abre el archivo › ⋯ › Delete file › Commit changes). La app dirá
+  «este artículo ya no está en el catálogo». Para que tampoco salga en el buscador, hay que
+  regenerar index.json.
+- Para retirar todo de golpe: borra la carpeta «lectorum» entera. La app dejará de abrir artículos.
