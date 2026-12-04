@@ -81,7 +81,7 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { app, ADMIN, PLAY, AVISOS_URL, GENEROS, IDIOMAS, palabras, claveAutor, esc, imagenCompartir, descargarCanvas } from './comun.js';
+import { app, ADMIN, PLAY, AVISOS_URL, GENEROS, IDIOMAS, palabras, claveAutor, esc, imagenCompartir, descargarCanvas, norm, isbnLimpio, huellaImagen, distanciaHuellas } from './comun.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
@@ -216,6 +216,7 @@ function fichaPendiente(s) {
       <div class="contact">Contacto: <strong>${esc(s.contactoNombre)}</strong> · <a href="mailto:${esc(s.contactoEmail)}">${esc(s.contactoEmail)}</a></div>
       <div class="contact">Dice: <strong>${esc((TIPOS.find((t) => t[0] === s.tipo) || [0, 'no lo indica (formulario antiguo)'])[1])}</strong>${s.editorial ? ' · ' + esc(s.editorial) : ''}${s.enlace ? ' · <a href="' + esc(s.enlace) + '" target="_blank" rel="noopener">ver dónde se vende</a>' : ''}</div>
       <div class="contact" id="chk_${s.id}"><span class="pill">Comprobando la editorial…</span></div>
+      <div class="contact" id="dup_${s.id}"><span class="pill">Buscando si ya está repetido…</span></div>
       ${campos('p_' + s.id + '_', s)}
       <div class="actions"><button class="btn" data-a="aprobar">Aprobar y publicar</button><button class="btn danger" data-a="rechazar">Rechazar</button></div>
     </div></div>`;
@@ -225,6 +226,33 @@ function enganchar(s) {
   el.querySelector('[data-a=aprobar]').onclick = () => aprobar(s);
   el.querySelector('[data-a=rechazar]').onclick = () => rechazar(s);
   comprobarEditorial(s);
+  comprobarRepetidos(s);
+}
+
+/* ---------- ¿libro repetido? (mismo ISBN, mismo autor con título parecido o portada casi igual) ---------- */
+const huellas = new Map();
+const huellaDe = (s) => { if (!huellas.has(s.id)) huellas.set(s.id, s.portada ? huellaImagen(s.portada) : Promise.resolve('')); return huellas.get(s.id); };
+const palabrasTitulo = (t) => new Set(norm(t).split(' ').filter((w) => w.length > 1 || /\d/.test(w)));
+function tituloParecido(a, b) {
+  if (!norm(a) || !norm(b)) return false; if (norm(a) === norm(b)) return true;
+  const x = palabrasTitulo(a), y = palabrasTitulo(b); let c = 0; x.forEach((w) => { if (y.has(w)) c++; });
+  return c > 0 && c / Math.min(x.size, y.size) >= 0.8;     // uno contiene casi entero al otro («Villamerle» / «Villamerle vol. 1»)
+}
+const ESTADO = { pendiente: 'pendiente', aprobada: 'publicado', rechazada: 'rechazado', retirada: 'retirado' };
+async function comprobarRepetidos(s) {
+  const el = document.querySelector('#dup_' + s.id); if (!el) return;
+  const hs = await huellaDe(s), i = isbnLimpio(s.isbn), a = norm(s.autor), out = [];
+  for (const o of solicitudes) {
+    if (o.id === s.id) continue;
+    const lib = o.libroId ? libros.find((l) => l.id === o.libroId) : null;       // si se editó al publicarlo, cuenta lo publicado
+    const t = lib ? lib.titulo : o.titulo, au = lib ? lib.autor : o.autor, oi = isbnLimpio(lib ? lib.isbn : o.isbn);
+    const por = [];
+    if (i.length >= 10 && oi === i) por.push('mismo ISBN');
+    if (a && norm(au) === a && tituloParecido(s.titulo, t)) por.push('mismo autor y título parecido');
+    const d = distanciaHuellas(hs, await huellaDe(o)); if (d <= 6) por.push('portada casi igual');
+    if (por.length) out.push(`<span class="pill bad">Ojo: posible repetido de «${esc(t)}» de ${esc(au)} (${ESTADO[o.estado] || esc(o.estado)}) · ${por.join(', ')}</span>`);
+  }
+  el.innerHTML = out.length ? out.join(' ') : '<span class="pill ok">No se parece a ningún otro libro enviado</span>';
 }
 async function aprobar(s) {
   const l = leer('p_' + s.id + '_');

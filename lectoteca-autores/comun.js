@@ -60,6 +60,33 @@ export function palabras(l) {
 
 export function claveAutor(nombre) { return norm(nombre).replace(/ /g, '-').slice(0, 80); }
 
+/* Clave de un libro (título + autor). Es el nombre del documento de la solicitud: Firebase no deja crear
+   dos solicitudes con la misma clave, así que el mismo libro no se puede enviar dos veces. */
+export function claveLibro(titulo, autor) { return ('k-' + norm(titulo).replace(/ /g, '-').slice(0, 100) + '--' + claveAutor(autor)).slice(0, 200); }
+export const isbnLimpio = (s) => String(s || '').replace(/[^0-9Xx]/g, '').toLowerCase();
+
+/* Huella de una portada (dHash de 64 bits): dos imágenes casi iguales dan huellas casi iguales,
+   aunque cambien el tamaño, la compresión o un poco el color. */
+export function huellaImagen(src) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 9, 8);
+        const p = x.getImageData(0, 0, 9, 8).data; let bits = '';
+        for (let y = 0; y < 8; y++) for (let i = 0; i < 8; i++) {
+          const a = (y * 9 + i) * 4, b = a + 4;
+          bits += (p[a] * .3 + p[a + 1] * .59 + p[a + 2] * .11) > (p[b] * .3 + p[b + 1] * .59 + p[b + 2] * .11) ? '1' : '0';
+        }
+        ok(bits);
+      } catch (e) { ok(''); }
+    };
+    im.onerror = () => ok(''); im.src = src;
+  });
+}
+export function distanciaHuellas(a, b) { if (!a || !b || a.length !== b.length) return 99; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; }
+
 export function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

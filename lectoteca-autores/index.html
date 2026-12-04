@@ -118,8 +118,8 @@
 </div>
 
 <script type="module">
-import { app, GENEROS, IDIOMAS, portadaLigera } from './comun.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { app, GENEROS, IDIOMAS, ADMIN, portadaLigera, norm, claveAutor, claveLibro, isbnLimpio } from './comun.js';
+import { getFirestore, collection, doc, setDoc, getDocs, query, where, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
@@ -185,14 +185,32 @@ $('f').onsubmit = async (ev) => {
 
   $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
   try {
-    await addDoc(collection(db, 'solicitudes'), d);
+    if (await yaPublicado(d)) { avisoRepetido(); return; }
+    await setDoc(doc(db, 'solicitudes', claveLibro(d.titulo, d.autor)), d);
     try { localStorage.setItem('lt_envio', String(Date.now())); } catch (e) {}
     mostrarHecho();
   } catch (e) {
     console.error(e);
-    $('err').textContent = 'No se ha podido enviar. Revisa tu conexión y vuelve a intentarlo en un momento.';
+    // ya existe una solicitud con el mismo título y autor: Firebase no deja crearla otra vez
+    if (e && e.code === 'permission-denied') avisoRepetido();
+    else $('err').textContent = 'No se ha podido enviar. Revisa tu conexión y vuelve a intentarlo en un momento.';
   } finally { $('enviar').disabled = false; $('enviar').textContent = 'Enviar mi libro'; }
 };
+
+/* ¿Está ya publicado? Mismo autor y mismo título, o mismo ISBN. */
+async function yaPublicado(d) {
+  const t = norm(d.titulo), i = isbnLimpio(d.isbn);
+  try {
+    const qs = [getDocs(query(collection(db, 'libros'), where('autorClave', '==', claveAutor(d.autor)), limit(20)))];
+    if (i.length >= 10) qs.push(getDocs(query(collection(db, 'libros'), where('palabras', 'array-contains', i), limit(5))));
+    const rs = await Promise.all(qs);
+    return rs.some((r, k) => r.docs.some((x) => (k === 0 ? norm(x.data().titulo) === t : isbnLimpio(x.data().isbn) === i)));
+  } catch (e) { return false; }      // si no se puede comprobar, lo detectará el panel
+}
+function avisoRepetido() {
+  $('err').innerHTML = 'Este libro ya está registrado en Lectoteca. No hace falta enviarlo otra vez: cada libro aparece una sola vez.<br>' +
+    'Si crees que es un error, escríbenos a <a href="mailto:' + ADMIN + '?subject=' + encodeURIComponent('Mi libro aparece como ya registrado') + '">' + ADMIN + '</a> y lo miramos.';
+}
 
 function mostrarHecho() {
   $('hechoTitulo').textContent = '«' + val('titulo') + '»';
