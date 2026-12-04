@@ -38,7 +38,7 @@
   <p class="foot">Lectoteca · <a href="https://play.google.com/store/apps/details?id=com.sinocue.lectoteca">Google Play</a> · <a href="./">Publica otro libro</a></p>
 </div>
 <script type="module">
-import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor, cabecerasAppCheck } from './comun.js';
+import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor, cabecerasAppCheck, antesDelEstreno, ESTRENO_TXT } from './comun.js';
 const $ = (id) => document.getElementById(id);
 const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9_-]/g, '');
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/';
@@ -49,8 +49,13 @@ try {
   const [l, p] = await Promise.all([doc('libros/' + id), doc('portadas/' + id).catch(() => ({}))]);
   const c = await imagenCompartir(l, p.img || '');
   $('prev').src = c.toDataURL('image/png');
-  $('tit').textContent = '¡«' + l.titulo + '» ya está en Lectoteca!';
-  $('texto').value = '¡Mi libro «' + l.titulo + '» ya está en Lectoteca! 📚 Si te apetece leerlo, búscalo en la app y ponlo en tu estantería. Lectoteca es una app preciosa para organizar tus lecturas, y es gratis:\n' + PLAY;
+  if (antesDelEstreno()) {
+    $('tit').textContent = '¡«' + l.titulo + '» llega a Lectoteca el ' + ESTRENO_TXT + '!';
+    $('texto').value = '¡Mi libro «' + l.titulo + '» estará en Lectoteca a partir del ' + ESTRENO_TXT + '! 📚 Ve descargándote la app, que es gratis, y ese día búscalo y ponlo en tu estantería. Lectoteca es una app preciosa para organizar tus lecturas:\n' + PLAY;
+  } else {
+    $('tit').textContent = '¡«' + l.titulo + '» ya está en Lectoteca!';
+    $('texto').value = '¡Mi libro «' + l.titulo + '» ya está en Lectoteca! 📚 Si te apetece leerlo, búscalo en la app y ponlo en tu estantería. Lectoteca es una app preciosa para organizar tus lecturas, y es gratis:\n' + PLAY;
+  }
   const nombre = 'lectoteca-' + claveAutor(l.titulo) + '.png';
   $('bajar').onclick = () => descargarCanvas(c, nombre);
   c.toBlob((b) => {

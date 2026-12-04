@@ -25,6 +25,10 @@ export async function cabecerasAppCheck() {
 }
 
 export const ADMIN = 'sinocue.apps@gmail.com';
+/* Día en que el estante se abre en la app (el mismo que en correos-autores.gs). Antes, la imagen y los textos dicen «a partir del 1 de enero». */
+export const ESTRENO = new Date('2027-01-01T00:00:00+01:00');
+export const ESTRENO_TXT = '1 de enero';
+export const antesDelEstreno = () => Date.now() < ESTRENO.getTime();
 export const PLAY = 'https://play.google.com/store/apps/details?id=com.sinocue.lectoteca';
 // Correos automáticos a los autores (Google Apps Script en la cuenta de Lectoteca, ver servidor/correos-autores.gs).
 // Vacío = sin correos automáticos (el panel abre el correo ya escrito, como antes).
@@ -125,7 +129,7 @@ export async function imagenCompartir(l, portada) {
   g.fillStyle = glow; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(201,142,34,0.55)'; g.lineWidth = 3; g.strokeRect(36, 36, W - 72, H - 72);
   g.textAlign = 'center'; g.fillStyle = '#B0483C';
-  g.font = '700 40px "Nunito Sans"'; g.letterSpacing = '6px'; g.fillText('MI LIBRO YA ESTÁ EN', W / 2, 122); g.letterSpacing = '0px';
+  g.font = '700 40px "Nunito Sans"'; g.letterSpacing = '6px'; g.fillText(antesDelEstreno() ? 'DESDE EL ' + ESTRENO_TXT.toUpperCase() + ', MI LIBRO EN' : 'MI LIBRO YA ESTÁ EN', W / 2, 122); g.letterSpacing = '0px';
   const logo = await cargaImg('img/lectoteca-nombre.webp'); const lw = 470, lh = lw * logo.height / logo.width; g.drawImage(logo, (W - lw) / 2, 146, lw, lh);
   let y = 146 + lh + 46;
   if (portada) {
@@ -139,7 +143,7 @@ export async function imagenCompartir(l, portada) {
   g.fillStyle = '#6E2230'; g.font = '600 56px Fraunces';
   for (const ln of lineas(g, l.titulo, 900).slice(0, 2)) { g.fillText(ln, W / 2, y); y += 62; }
   g.fillStyle = '#7A6450'; g.font = '600 32px "Nunito Sans"'; g.fillText(l.autor, W / 2, y + 4);
-  g.fillStyle = '#6E2230'; g.font = '700 30px "Nunito Sans"'; g.fillText('Búscalo en la app · Disponible en Google Play', W / 2, H - 62);
+  g.fillStyle = '#6E2230'; g.font = '700 30px "Nunito Sans"'; g.fillText(antesDelEstreno() ? 'Búscalo en la app desde el ' + ESTRENO_TXT + ' · Gratis en Google Play' : 'Búscalo en la app · Disponible en Google Play', W / 2, H - 62);
   return c;
 }
 export function descargarCanvas(c, nombre) {
