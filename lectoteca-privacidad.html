@@ -113,8 +113,10 @@
   <tr><td>Tu nombre y tu correo de contacto</td><td>Revisar tu solicitud y escribirte sobre tu libro</td><td>Solo nosotros. Nunca aparecen en la app ni se ceden a nadie</td></tr>
 </table>
 <p><strong>Base legal:</strong> tu consentimiento, que das al marcar la casilla del formulario. Puedes retirarlo cuando quieras.</p>
-<p><strong>Dónde se guardan:</strong> en Cloud Firestore de Google Firebase, en servidores de la Unión Europea. Google actúa como encargado del tratamiento.</p>
-<p><strong>Cuánto tiempo:</strong> mientras tu libro esté en Lectoteca. Si no lo aprobamos o nos pides retirarlo, borramos tu solicitud y tus datos de contacto en un plazo máximo de 6 meses.</p>
+<p><strong>Dónde se guardan:</strong> en Cloud Firestore de Google Firebase, en servidores de la Unión Europea. Una vez al día se hace una copia de seguridad de esa base de datos en nuestra cuenta de Google Drive, y se guardan las copias de los últimos 30 días. Google actúa como encargado del tratamiento.</p>
+<p><strong>Correos:</strong> los avisos sobre tu libro (por ejemplo, que se ha aprobado o que ya aparece en la app) se envían automáticamente desde nuestra cuenta de Gmail, con Google Apps Script. Solo te escribimos sobre tu libro; nunca te enviaremos publicidad ni boletines.</p>
+<p><strong>Protección contra abusos:</strong> el formulario usa Firebase App Check con reCAPTCHA Enterprise de Google, que comprueba de forma invisible que el envío viene de nuestra web y no de un programa automático. Para ello Google recibe datos técnicos de tu navegador y de tu conexión (como la dirección IP), según la <a href="https://policies.google.com/privacy">política de privacidad de Google</a>. Antes de enviar, el formulario también consulta los libros ya publicados para comprobar que el tuyo no está repetido; esa consulta no incluye tus datos de contacto.</p>
+<p><strong>Cuánto tiempo:</strong> mientras tu libro esté en Lectoteca. Si no lo aprobamos o nos pides retirarlo, borramos tu solicitud y tus datos de contacto en un plazo máximo de 6 meses. Las copias de seguridad que pudieran contenerlos desaparecen solas a los 30 días.</p>
 <p><strong>Tus derechos:</strong> para corregir la ficha, retirar tu libro o borrar tus datos, escríbenos a <a href="mailto:sinocue.apps@gmail.com">sinocue.apps@gmail.com</a>. También puedes reclamar ante la Agencia Española de Protección de Datos.</p>
 </main>
 </body>
