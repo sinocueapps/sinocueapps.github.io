@@ -185,6 +185,7 @@ async function aprobar(s) {
   const l = leer('p_' + s.id + '_');
   if (!l.titulo || !l.autor || !l.sinopsis) { toast('Faltan título, autor o sinopsis.'); return; }
   l.solicitudId = s.id; l.publicado = serverTimestamp();
+  l.fundador = libros.filter((x) => x.fundador).length < 100;   // los 100 primeros: Sello fundador
   const ref = doc(collection(db, 'libros'));
   const b = writeBatch(db);
   b.set(ref, l);
@@ -216,7 +217,7 @@ function filaPublicado(l, s) {
   const av = s && s.avisado ? '<span class="pill ok">avisado</span>' : '<span class="pill warn">sin avisar</span>';
   return `<div class="row-pub" id="pub_${l.id}">
     <img data-cv="${l.id}" alt="">
-    <div><div class="t">${esc(l.titulo)} ${av}</div><div class="muted small">${esc(l.autor)} · ${esc(l.genero)}${l.publicado ? ' · ' + fecha(l.publicado) : ''}</div></div>
+    <div><div class="t">${esc(l.titulo)} ${av}${l.fundador ? ' <span class="pill">fundador</span>' : ''}</div><div class="muted small">${esc(l.autor)} · ${esc(l.genero)}${l.publicado ? ' · ' + fecha(l.publicado) : ''}</div></div>
     <div class="b"><button class="btn ghost sm" data-a="avisar">Avisar</button><button class="btn ghost sm" data-a="imagen">Imagen</button><button class="btn ghost sm" data-a="editar">Editar</button><button class="btn danger sm" data-a="retirar">Retirar</button></div>
   </div>`;
 }
