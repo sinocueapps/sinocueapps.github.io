@@ -318,20 +318,20 @@ async function avisarTodos() {
 /* ---------- avisar al autor ---------- */
 function correoAprobado(l, s) {
   const nombre = (s && s.contactoNombre ? s.contactoNombre.split(' ')[0] : '');
-  const asunto = `«${l.titulo}» ya está en Lectoteca`;
+  const asunto = `«${l.titulo}» ya tiene su sitio en Lectoteca`;
   const cuerpo = `Hola${nombre ? ', ' + nombre : ''}:
 
-¡Buenas noticias! «${l.titulo}» ya está en Lectoteca. Desde hoy, cualquiera que lo busque en la app lo encontrará con su portada y su sinopsis, y podrá ponerlo en su estantería con un toque.
+¡Qué ilusión! «${l.titulo}» ya tiene su sitio en Lectoteca. Brizz lo ha colocado en el estante «Autores independientes», y desde hoy cualquiera que lo busque en la app lo encontrará con su portada y su sinopsis, y podrá guardarlo en su estantería con un toque.
 
-Te adjunto una imagen por si te apetece compartirlo con tus lectores. Este es el enlace para descargar la app:
+Te adjuntamos una imagen para que lo compartas con tus lectores. Y aquí tienes la app, por si quieres verlo en su estante:
 ${PLAY}
 
-Si quieres cambiar algo de la ficha, respóndeme a este correo y lo cambio.
+Si quieres cambiar algo de la ficha, responde a este correo y lo arreglamos.
 
-Gracias por escribir y por confiar en Lectoteca.
+Gracias por confiar en Lectoteca. Ojalá tu historia encuentre muchos lectores nuevos.
 
-Un abrazo,
-David
+Un abrazo lector,
+Sinocue y Brizz
 Lectoteca`;
   return 'mailto:' + encodeURIComponent(s ? s.contactoEmail : '') + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
 }
@@ -340,12 +340,12 @@ function correoRechazo(s) {
   const asunto = `Sobre «${s.titulo}» en Lectoteca`;
   const cuerpo = `Hola${nombre ? ', ' + nombre : ''}:
 
-Muchas gracias por enviarnos «${s.titulo}». Lo hemos revisado y, de momento, no podemos añadirlo a Lectoteca${s.motivo ? ':\n\n' + s.motivo : '.'}
+Gracias de corazón por enviarnos «${s.titulo}». Lo hemos mirado con cariño y, de momento, no podemos colocarlo en la estantería de Lectoteca${s.motivo ? ':\n\n' + s.motivo : '.'}
 
-Si lo arreglas, puedes volver a enviarlo cuando quieras desde el formulario. Estaremos encantados de verlo de nuevo.
+Si lo arreglas, puedes volver a enviarlo cuando quieras desde el formulario. Brizz le guardará el hueco con mucho gusto.
 
-Un abrazo,
-David
+Un abrazo lector,
+Sinocue y Brizz
 Lectoteca`;
   return 'mailto:' + encodeURIComponent(s.contactoEmail) + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
 }
