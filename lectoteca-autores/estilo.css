@@ -43,7 +43,8 @@ input[type=text], input[type=email], input[type=url], input[type=number], select
 textarea { min-height: 150px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.row3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; align-items: end; }
+.row { align-items: end; }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
 .count { float: right; font-weight: 400; color: var(--faint); font-size: 13px; }
 
