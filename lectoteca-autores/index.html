@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publica tu libro en Lectoteca</title>
+<meta name="description" content="Si te autopublicas, tu libro también merece aparecer cuando alguien lo busca. Envíanos su ficha y lo añadimos a Lectoteca.">
+<meta property="og:title" content="Publica tu libro en Lectoteca">
+<meta property="og:description" content="Si te autopublicas, tu libro también merece aparecer cuando alguien lo busca.">
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="img/lectoteca-nombre.webp" alt="Lectoteca" width="142" height="46">
+
+  <div id="formulario">
+    <div class="hero">
+      <div>
+        <h1>Tu libro también merece que lo encuentren</h1>
+        <p>Si te autopublicas, sabes lo que es buscar tu propio libro en una app de lectura y que no aparezca. En Lectoteca queremos que tus lectores lo encuentren y lo pongan en su estantería con un toque, igual que cualquier otro.</p>
+      </div>
+      <img src="img/brizz_wave.webp" alt="" width="120" height="139">
+    </div>
+
+    <div class="card">
+      <h2>Cómo funciona</h2>
+      <p class="muted" style="margin:0">Rellenas la ficha de tu libro, la revisamos con cariño y, cuando esté lista, te escribimos para contártelo. Aparecerá en las búsquedas de Lectoteca con el sello de autor independiente. Es gratis y no te pedimos ninguna exclusiva: puedes estar en todas las librerías y webs que quieras.</p>
+    </div>
+
+    <form id="f" novalidate autocomplete="on">
+      <div class="card">
+        <h2>Tu libro</h2>
+        <p class="muted">Tal y como quieres que lo vean tus lectores.</p>
+
+        <div class="f"><label for="titulo">Título</label><input type="text" id="titulo" maxlength="150" required></div>
+        <div class="f"><label for="subtitulo">Subtítulo <span class="opt">(opcional)</span></label><input type="text" id="subtitulo" maxlength="200"></div>
+        <div class="row3">
+          <div class="f"><label for="saga">Saga o serie <span class="opt">(opcional)</span></label><input type="text" id="saga" maxlength="120"></div>
+          <div class="f"><label for="sagaNum">Número <span class="opt">(opcional)</span></label><input type="number" id="sagaNum" min="1" max="99" inputmode="numeric"></div>
+        </div>
+        <div class="f"><label for="autor">Nombre de autor que aparece en el libro</label><input type="text" id="autor" maxlength="120" required>
+          <div class="hint">Tu nombre o tu seudónimo, exactamente como sale en la portada.</div></div>
+
+        <div class="f"><label for="sinopsis">Sinopsis <span class="count" id="sinCount">0 / 2000</span></label>
+          <textarea id="sinopsis" maxlength="2000" required></textarea>
+          <div class="hint">La de la contraportada es perfecta. Sin spoilers, por favor.</div></div>
+
+        <div class="row">
+          <div class="f"><label for="genero">Género</label><select id="genero" required><option value="">Elige uno…</option></select></div>
+          <div class="f"><label for="idioma">Idioma del libro</label><select id="idioma" required></select></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="anio">Año de publicación</label><input type="number" id="anio" min="1900" max="2100" inputmode="numeric" required></div>
+          <div class="f"><label for="paginas">Páginas <span class="opt">(opcional)</span></label><input type="number" id="paginas" min="1" max="9999" inputmode="numeric"></div>
+        </div>
+        <div class="f"><label for="isbn">ISBN <span class="opt">(opcional)</span></label><input type="text" id="isbn" maxlength="20" inputmode="numeric">
+          <div class="hint">Si no tiene ISBN no pasa nada: muchos libros autopublicados no lo tienen.</div></div>
+        <div class="f"><label for="enlace">Dónde se puede comprar o leer <span class="opt">(opcional)</span></label><input type="url" id="enlace" maxlength="300" placeholder="https://…"></div>
+
+        <div class="f"><label>Portada</label>
+          <div class="cover">
+            <div class="ph" id="ph">Aquí verás tu portada</div>
+            <div>
+              <input type="file" id="portada" accept="image/*" hidden>
+              <button type="button" class="btn ghost sm" id="elegir">Elegir imagen</button>
+              <div class="hint">La imagen de la portada en vertical. La adaptamos nosotros para que se vea bien y cargue rápido.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Sobre ti</h2>
+        <p class="muted">Tu correo solo lo vemos nosotros, para escribirte. Nunca aparece en la app.</p>
+        <div class="row">
+          <div class="f"><label for="contactoNombre">Tu nombre</label><input type="text" id="contactoNombre" maxlength="100" autocomplete="name" required></div>
+          <div class="f"><label for="contactoEmail">Tu correo</label><input type="email" id="contactoEmail" maxlength="120" autocomplete="email" required></div>
+        </div>
+        <div class="f"><label for="bio">Unas líneas sobre ti <span class="opt">(opcional, se ve en tu página de autor)</span> <span class="count" id="bioCount">0 / 500</span></label>
+          <textarea id="bio" maxlength="500" style="min-height:90px"></textarea></div>
+        <div class="f"><label for="web">Tu web o tus redes <span class="opt">(opcional, se ve en tu página de autor)</span></label><input type="text" id="web" maxlength="300" placeholder="https://… o @tuusuario"></div>
+        <div class="hp" aria-hidden="true"><label for="web2">No rellenar</label><input type="text" id="web2" tabindex="-1" autocomplete="off"></div>
+
+        <label class="check"><input type="checkbox" id="derechos"><span>Soy quien ha escrito este libro, o tengo permiso de quien lo ha escrito, y tengo derecho a usar esta portada y esta sinopsis.</span></label>
+        <label class="check"><input type="checkbox" id="acepta"><span>Acepto que Lectoteca muestre esta ficha, la portada y lo que escribo sobre mí en la app, y que me escriba a este correo sobre mi libro. He leído la <a href="https://sinocueapps.github.io/lectoteca-privacidad.html#autores" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+
+        <div class="err" id="err" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn" id="enviar">Enviar mi libro</button>
+          <span class="muted small">Lo revisamos a mano, normalmente en pocos días.</span>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card done" id="hecho" hidden>
+    <img src="img/brizz_point.webp" alt="" width="150" height="174">
+    <h2>¡Recibido!</h2>
+    <p>Gracias por confiar en Lectoteca. Vamos a leer la ficha de <strong id="hechoTitulo"></strong> con calma y te escribiremos a tu correo en cuanto esté en la app.</p>
+    <p class="small">Si tienes más libros, puedes enviarlos también.</p>
+    <div class="actions" style="justify-content:center"><button class="btn ghost" id="otro">Enviar otro libro</button></div>
+  </div>
+
+  <p class="foot">Lectoteca es una app para organizar tus lecturas · <a href="https://play.google.com/store/apps/details?id=com.sinocue.lectoteca">Google Play</a> · <a href="https://sinocueapps.github.io/lectoteca-privacidad.html#autores">Privacidad</a></p>
+</div>
+
+<script type="module">
+import { app, GENEROS, IDIOMAS, portadaLigera } from './comun.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+$('genero').insertAdjacentHTML('beforeend', GENEROS.map((g) => `<option>${g}</option>`).join(''));
+$('idioma').innerHTML = IDIOMAS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+$('anio').placeholder = String(new Date().getFullYear());
+
+const cuenta = (id, out, max) => { const f = () => { $(out).textContent = $(id).value.length + ' / ' + max; }; $(id).addEventListener('input', f); f(); };
+cuenta('sinopsis', 'sinCount', 2000); cuenta('bio', 'bioCount', 500);
+
+let portada = null;
+$('elegir').onclick = () => $('portada').click();
+$('portada').onchange = async () => {
+  const file = $('portada').files[0]; if (!file) return;
+  $('err').textContent = '';
+  try {
+    portada = await portadaLigera(file);
+    $('ph').innerHTML = `<img src="${portada.data}" alt="Tu portada">`;
+    $('elegir').textContent = 'Cambiar imagen';
+    if (portada.ratio > 1.05) $('err').textContent = 'La imagen parece horizontal. Si puedes, usa la portada en vertical.';
+  } catch (e) { portada = null; $('err').textContent = 'No hemos podido abrir esa imagen. Prueba con un JPG o PNG.'; }
+};
+
+const val = (id) => $(id).value.trim();
+const num = (id) => { const n = parseInt($(id).value, 10); return Number.isFinite(n) ? n : 0; };
+
+function comprobar() {
+  const faltan = [];
+  if (!val('titulo')) faltan.push('el título');
+  if (!val('autor')) faltan.push('el nombre de autor');
+  if (val('sinopsis').length < 20) faltan.push('la sinopsis');
+  if (!val('genero')) faltan.push('el género');
+  const a = num('anio'); if (a < 1900 || a > 2100) faltan.push('el año de publicación');
+  if (!portada) faltan.push('la portada');
+  if (!val('contactoNombre')) faltan.push('tu nombre');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('contactoEmail'))) faltan.push('un correo válido');
+  if (faltan.length) return 'Nos falta ' + faltan.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.';
+  if (!$('derechos').checked || !$('acepta').checked) return 'Marca las dos casillas del final para poder enviarlo.';
+  const e = val('enlace'); if (e && !/^https?:\/\//i.test(e)) return 'El enlace de compra tiene que empezar por https://';
+  return '';
+}
+
+$('f').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const msg = comprobar(); $('err').textContent = msg; if (msg) return;
+  if (val('web2')) { mostrarHecho(); return; }              // trampa para robots: fingimos que se ha enviado
+  const ult = Number(localStorage.getItem('lt_envio') || 0);
+  if (Date.now() - ult < 30000) { $('err').textContent = 'Espera unos segundos antes de enviar otro libro.'; return; }
+  const d = {
+    titulo: val('titulo'), autor: val('autor'), sinopsis: val('sinopsis'), genero: val('genero'), idioma: val('idioma'),
+    anio: num('anio'), portada: portada.data, contactoNombre: val('contactoNombre'), contactoEmail: val('contactoEmail'),
+    acepta: true, estado: 'pendiente', creado: serverTimestamp()
+  };
+  const opc = { subtitulo: val('subtitulo'), saga: val('saga'), isbn: val('isbn').replace(/[^0-9Xx-]/g, ''), enlace: val('enlace'), bio: val('bio'), web: val('web') };
+  for (const [k, v] of Object.entries(opc)) if (v) d[k] = v;
+  if (num('sagaNum') > 0 && num('sagaNum') < 100) d.sagaNum = num('sagaNum');
+  if (num('paginas') > 0 && num('paginas') < 10000) d.paginas = num('paginas');
+
+  $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+  try {
+    await addDoc(collection(db, 'solicitudes'), d);
+    try { localStorage.setItem('lt_envio', String(Date.now())); } catch (e) {}
+    mostrarHecho();
+  } catch (e) {
+    console.error(e);
+    $('err').textContent = 'No se ha podido enviar. Revisa tu conexión y vuelve a intentarlo en un momento.';
+  } finally { $('enviar').disabled = false; $('enviar').textContent = 'Enviar mi libro'; }
+};
+
+function mostrarHecho() {
+  $('hechoTitulo').textContent = '«' + val('titulo') + '»';
+  $('formulario').hidden = true; $('hecho').hidden = false; scrollTo(0, 0);
+}
+$('otro').onclick = () => {
+  for (const id of ['titulo', 'subtitulo', 'saga', 'sagaNum', 'sinopsis', 'anio', 'paginas', 'isbn', 'enlace']) $(id).value = '';
+  $('genero').value = ''; portada = null; $('portada').value = ''; $('ph').textContent = 'Aquí verás tu portada'; $('elegir').textContent = 'Elegir imagen';
+  $('sinopsis').dispatchEvent(new Event('input'));
+  $('hecho').hidden = true; $('formulario').hidden = false; scrollTo(0, 0);
+};
+</script>
+</body>
+</html>

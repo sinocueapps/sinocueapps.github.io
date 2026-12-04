@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lectoteca · Panel de autores</title>
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .wrap { max-width: 980px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .top .who { margin-left: auto; color: var(--muted); font-size: 14px; }
+  .tabs { display: flex; gap: 8px; margin: 22px 0 6px; flex-wrap: wrap; }
+  .tab { font: 600 15px var(--f-body); background: transparent; color: var(--muted); border: 1px solid var(--line2); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .tab[aria-selected=true] { background: var(--accent-soft); color: var(--text); border-color: var(--accent-line); }
+  .tab b { color: var(--accent); margin-left: 4px; }
+  .item { display: grid; grid-template-columns: 130px 1fr; gap: 18px; background: var(--surface2); border: 1.5px solid var(--line); box-shadow: 0 10px 28px rgba(60,30,10,.10); border-radius: 18px; padding: 16px; margin: 14px 0; }
+  .item .cv { width: 130px; aspect-ratio: 2/3; border-radius: 5px; background: var(--surface); object-fit: cover; box-shadow: 0 8px 18px rgba(60,30,10,.25); }
+  .item h3 { font-size: 25px; }
+  .item .meta { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+  .item .contact { background: var(--surface); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 12px; color: var(--muted); }
+  .item .f { margin-top: 10px; }
+  .item .f label { font-size: 13px; margin-bottom: 3px; color: var(--muted); }
+  .item input, .item select, .item textarea { padding: 8px 10px; font-size: 15px; }
+  .item textarea { min-height: 110px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .item { grid-template-columns: 1fr; } .grid4 { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  .row-pub { display: grid; grid-template-columns: 54px 1fr auto; gap: 14px; align-items: center; background: var(--surface2); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+  .row-pub img { width: 54px; aspect-ratio: 2/3; object-fit: cover; border-radius: 3px; background: var(--surface); }
+  .row-pub .t { font-family: var(--f-title); font-weight: 600; color: var(--title); font-size: 20px; line-height: 1.1; }
+  .row-pub .b { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 680px) { .row-pub { grid-template-columns: 54px 1fr; } .row-pub .b { grid-column: 1 / -1; justify-content: flex-start; } }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); margin-left: 6px; vertical-align: middle; font-family: var(--f-body); font-weight: 600; }
+  .pill.ok { color: var(--ok); border-color: rgba(62,122,58,.4); }
+  .pill.warn { color: var(--accent); border-color: var(--accent-line); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 10px; }
+  .login { text-align: center; padding: 60px 10px; }
+  .login img.b { width: 130px; }
+  dialog { background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 18px; padding: 22px; max-width: 520px; width: calc(100% - 30px); }
+  dialog::backdrop { background: rgba(74,53,39,.45); }
+  dialog h2 { font-size: 28px; margin-bottom: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line2); padding: 10px 18px; border-radius: 999px; font-size: 15px; box-shadow: 0 10px 30px rgba(60,30,10,.2); }
+  .filtro { display: flex; gap: 8px; align-items: center; margin: 8px 0; color: var(--muted); font-size: 14px; }
+  .filtro input { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img class="logo" src="img/lectoteca-nombre.webp" alt="Lectoteca" width="142" height="46">
+    <span class="muted">Panel de autores</span>
+    <span class="who" id="who" hidden></span>
+    <button class="btn ghost sm" id="salir" hidden>Salir</button>
+  </div>
+
+  <div class="login" id="login">
+    <img class="b" src="img/brizz_wave.webp" alt="">
+    <h2 style="font-size:30px;margin:10px 0">Hola, David</h2>
+    <p class="muted">Entra con tu cuenta de Google de Lectoteca para revisar los libros.</p>
+    <div class="actions" style="justify-content:center"><button class="btn" id="entrar">Entrar con Google</button></div>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="pendiente" aria-selected="true">Pendientes<b id="nP"></b></button>
+      <button class="tab" role="tab" data-t="publicados">Publicados<b id="nA"></b></button>
+      <button class="tab" role="tab" data-t="rechazada">Rechazados<b id="nR"></b></button>
+      <button class="btn ghost sm" id="recargar" style="margin-left:auto">Actualizar</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+
+<script type="module">
+import { app, ADMIN, PLAY, GENEROS, IDIOMAS, palabras, claveAutor, esc } from './comun.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, collection, query, where, getDocs, doc, getDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+let pestaña = 'pendiente', solicitudes = [], libros = [], soloSinAvisar = false;
+
+/* ---------- entrada ---------- */
+$('entrar').onclick = async () => {
+  $('loginErr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('loginErr').textContent = e && e.code === 'auth/unauthorized-domain'
+    ? 'Falta añadir este dominio en Firebase › Authentication › Configuración › Dominios autorizados.'
+    : 'No se ha podido entrar (' + (e.code || e.message) + ').'; }
+};
+$('salir').onclick = () => signOut(auth);
+onAuthStateChanged(auth, (u) => {
+  if (u && u.email !== ADMIN) { $('loginErr').textContent = 'Esta cuenta (' + u.email + ') no tiene permiso. Entra con ' + ADMIN + '.'; signOut(auth); return; }
+  $('login').hidden = !!u; $('app').hidden = !u; $('who').hidden = $('salir').hidden = !u;
+  if (u) { $('who').textContent = u.email; cargar(); }
+});
+
+/* ---------- datos ---------- */
+const fecha = (t) => t && t.toDate ? t.toDate().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const ms = (t) => (t && t.toMillis ? t.toMillis() : 0);
+
+async function cargar() {
+  $('lista').innerHTML = '<p class="empty">Cargando…</p>';
+  try {
+    const [s, l] = await Promise.all([getDocs(collection(db, 'solicitudes')), getDocs(collection(db, 'libros'))]);
+    solicitudes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.creado) - ms(a.creado));
+    libros = l.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.publicado) - ms(a.publicado));
+  } catch (e) { console.error(e); $('lista').innerHTML = '<p class="empty">No se han podido cargar los datos (' + esc(e.code || e.message) + ').</p>'; return; }
+  pintar();
+}
+$('recargar').onclick = cargar;
+
+for (const t of document.querySelectorAll('.tab')) t.onclick = () => {
+  pestaña = t.dataset.t; for (const x of document.querySelectorAll('.tab')) x.setAttribute('aria-selected', x === t); pintar();
+};
+
+function pintar() {
+  const pend = solicitudes.filter((s) => s.estado === 'pendiente'), rech = solicitudes.filter((s) => s.estado === 'rechazada');
+  $('nP').textContent = pend.length || ''; $('nA').textContent = libros.length || ''; $('nR').textContent = rech.length || '';
+  const L = $('lista');
+  if (pestaña === 'pendiente') {
+    L.innerHTML = pend.length ? pend.map(fichaPendiente).join('') : '<p class="empty">No hay libros esperando. ¡Todo al día!</p>';
+    for (const s of pend) enganchar(s);
+  } else if (pestaña === 'publicados') {
+    const sol = (l) => solicitudes.find((s) => s.id === l.solicitudId);
+    const lista = soloSinAvisar ? libros.filter((l) => !(sol(l) || {}).avisado) : libros;
+    L.innerHTML = `<label class="filtro"><input type="checkbox" id="sinAvisar" ${soloSinAvisar ? 'checked' : ''}> Solo los que aún no he avisado</label>` +
+      (lista.length ? lista.map((l) => filaPublicado(l, sol(l))).join('') : '<p class="empty">Todavía no hay libros publicados.</p>');
+    $('sinAvisar').onchange = (e) => { soloSinAvisar = e.target.checked; pintar(); };
+    for (const l of lista) engancharPublicado(l, sol(l));
+    cargarMiniaturas(lista);
+  } else {
+    L.innerHTML = rech.length ? rech.map(filaRechazada).join('') : '<p class="empty">No hay libros rechazados.</p>';
+    for (const s of rech) engancharRechazada(s);
+  }
+}
+
+/* ---------- campos editables (los mismos para revisar y para editar) ---------- */
+function campos(p, d) {
+  const sel = (id, ops, v) => `<select id="${p}${id}">${ops.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  const inp = (id, v, t = 'text') => `<input type="${t}" id="${p}${id}" value="${esc(v == null ? '' : v)}">`;
+  const gen = GENEROS.includes(d.genero) ? GENEROS : [d.genero, ...GENEROS];
+  return `
+    <div class="grid2"><div class="f"><label>Título</label>${inp('titulo', d.titulo)}</div><div class="f"><label>Subtítulo</label>${inp('subtitulo', d.subtitulo)}</div></div>
+    <div class="grid4"><div class="f" style="grid-column:span 2"><label>Autor</label>${inp('autor', d.autor)}</div><div class="f"><label>Saga</label>${inp('saga', d.saga)}</div><div class="f"><label>Nº</label>${inp('sagaNum', d.sagaNum || '', 'number')}</div></div>
+    <div class="grid4"><div class="f"><label>Género</label>${sel('genero', gen.map((g) => [g, g]), d.genero)}</div><div class="f"><label>Idioma</label>${sel('idioma', IDIOMAS, d.idioma)}</div>
+      <div class="f"><label>Año</label>${inp('anio', d.anio, 'number')}</div><div class="f"><label>Páginas</label>${inp('paginas', d.paginas || '', 'number')}</div></div>
+    <div class="grid2"><div class="f"><label>ISBN</label>${inp('isbn', d.isbn)}</div><div class="f"><label>Enlace de compra</label>${inp('enlace', d.enlace)}</div></div>
+    <div class="f"><label>Sinopsis</label><textarea id="${p}sinopsis">${esc(d.sinopsis)}</textarea></div>
+    <div class="grid2"><div class="f"><label>Sobre el autor</label><textarea id="${p}bio" style="min-height:70px">${esc(d.bio)}</textarea></div><div class="f"><label>Web o redes</label>${inp('web', d.web)}</div></div>`;
+}
+function leer(p) {
+  const v = (id) => ($(p + id) ? $(p + id).value.trim() : '');
+  const n = (id) => { const x = parseInt(v(id), 10); return Number.isFinite(x) ? x : 0; };
+  const l = { titulo: v('titulo'), subtitulo: v('subtitulo'), autor: v('autor'), saga: v('saga'), sagaNum: n('sagaNum'), genero: v('genero'), idioma: v('idioma'),
+    anio: n('anio'), paginas: n('paginas'), isbn: v('isbn'), enlace: v('enlace'), sinopsis: v('sinopsis'), bio: v('bio'), web: v('web') };
+  l.autorClave = claveAutor(l.autor); l.palabras = palabras(l); l.indie = true;
+  return l;
+}
+
+/* ---------- pendientes ---------- */
+function fichaPendiente(s) {
+  return `<div class="item" id="it_${s.id}">
+    <div><img class="cv" src="${esc(s.portada)}" alt=""></div>
+    <div>
+      <h3>${esc(s.titulo)}</h3>
+      <p class="meta">Recibido el ${fecha(s.creado)}</p>
+      <div class="contact">Contacto: <strong>${esc(s.contactoNombre)}</strong> · <a href="mailto:${esc(s.contactoEmail)}">${esc(s.contactoEmail)}</a></div>
+      ${campos('p_' + s.id + '_', s)}
+      <div class="actions"><button class="btn" data-a="aprobar">Aprobar y publicar</button><button class="btn danger" data-a="rechazar">Rechazar</button></div>
+    </div></div>`;
+}
+function enganchar(s) {
+  const el = $('it_' + s.id);
+  el.querySelector('[data-a=aprobar]').onclick = () => aprobar(s);
+  el.querySelector('[data-a=rechazar]').onclick = () => rechazar(s);
+}
+async function aprobar(s) {
+  const l = leer('p_' + s.id + '_');
+  if (!l.titulo || !l.autor || !l.sinopsis) { toast('Faltan título, autor o sinopsis.'); return; }
+  l.solicitudId = s.id; l.publicado = serverTimestamp();
+  const ref = doc(collection(db, 'libros'));
+  const b = writeBatch(db);
+  b.set(ref, l);
+  b.set(doc(db, 'portadas', ref.id), { img: s.portada });
+  b.update(doc(db, 'solicitudes', s.id), { estado: 'aprobada', libroId: ref.id, revisado: serverTimestamp() });
+  try { await b.commit(); } catch (e) { console.error(e); toast('No se ha podido publicar (' + (e.code || e.message) + ').'); return; }
+  s.estado = 'aprobada'; s.libroId = ref.id;
+  libros.unshift({ id: ref.id, ...l, publicado: null });
+  pintar();
+  dialogoAvisar({ id: ref.id, ...l }, s, true);
+}
+function rechazar(s) {
+  abrir(`<h2>Rechazar «${esc(s.titulo)}»</h2>
+    <p class="muted small">El motivo solo lo ves tú y lo puedes usar en el correo al autor.</p>
+    <div class="f"><label>Motivo (opcional)</label><textarea id="motivo" style="min-height:90px" placeholder="Por ejemplo: la portada no se ve bien, falta la sinopsis…"></textarea></div>
+    <div class="actions"><button class="btn danger" id="okR">Rechazar</button><button class="btn ghost" id="cancel">Cancelar</button></div>`);
+  $('cancel').onclick = cerrar;
+  $('okR').onclick = async () => {
+    const motivo = $('motivo').value.trim().slice(0, 600);
+    try { await updateDoc(doc(db, 'solicitudes', s.id), { estado: 'rechazada', motivo, revisado: serverTimestamp() }); }
+    catch (e) { toast('No se ha podido guardar (' + (e.code || e.message) + ').'); return; }
+    s.estado = 'rechazada'; s.motivo = motivo; cerrar(); pintar();
+    toast('Rechazado. Lo tienes en la pestaña «Rechazados» por si quieres escribirle.');
+  };
+}
+
+/* ---------- publicados ---------- */
+function filaPublicado(l, s) {
+  const av = s && s.avisado ? '<span class="pill ok">avisado</span>' : '<span class="pill warn">sin avisar</span>';
+  return `<div class="row-pub" id="pub_${l.id}">
+    <img data-cv="${l.id}" alt="">
+    <div><div class="t">${esc(l.titulo)} ${av}</div><div class="muted small">${esc(l.autor)} · ${esc(l.genero)}${l.publicado ? ' · ' + fecha(l.publicado) : ''}</div></div>
+    <div class="b"><button class="btn ghost sm" data-a="avisar">Avisar</button><button class="btn ghost sm" data-a="imagen">Imagen</button><button class="btn ghost sm" data-a="editar">Editar</button><button class="btn danger sm" data-a="retirar">Retirar</button></div>
+  </div>`;
+}
+const portadas = {};
+async function portadaDe(id) {
+  if (portadas[id]) return portadas[id];
+  const s = solicitudes.find((x) => x.libroId === id);
+  if (s && s.portada) return (portadas[id] = s.portada);
+  try { const d = await getDoc(doc(db, 'portadas', id)); return (portadas[id] = d.exists() ? d.data().img : ''); } catch (e) { return ''; }
+}
+async function cargarMiniaturas(lista) {
+  for (const l of lista) { const src = await portadaDe(l.id); const im = document.querySelector(`[data-cv="${l.id}"]`); if (im && src) im.src = src; }
+}
+function engancharPublicado(l, s) {
+  const el = $('pub_' + l.id);
+  el.querySelector('[data-a=avisar]').onclick = () => dialogoAvisar(l, s, false);
+  el.querySelector('[data-a=imagen]').onclick = () => descargarImagen(l);
+  el.querySelector('[data-a=editar]').onclick = () => editar(l);
+  el.querySelector('[data-a=retirar]').onclick = () => retirar(l, s);
+}
+function editar(l) {
+  abrir(`<h2>Editar ficha</h2><div class="item" style="grid-template-columns:1fr;padding:0;border:0;background:none;margin:0">${campos('e_', l)}</div>
+    <div class="actions"><button class="btn" id="okE">Guardar cambios</button><button class="btn ghost" id="cancel">Cancelar</button></div>`);
+  $('dlg').style.maxWidth = '820px';
+  $('cancel').onclick = cerrar;
+  $('okE').onclick = async () => {
+    const n = leer('e_');
+    try { await updateDoc(doc(db, 'libros', l.id), n); } catch (e) { toast('No se ha podido guardar (' + (e.code || e.message) + ').'); return; }
+    Object.assign(l, n); cerrar(); pintar(); toast('Guardado.');
+  };
+}
+function retirar(l, s) {
+  abrir(`<h2>Retirar «${esc(l.titulo)}»</h2><p class="muted">Dejará de salir en Lectoteca. Los lectores que ya lo tengan en su estantería lo conservan.</p>
+    <div class="actions"><button class="btn danger" id="okX">Retirar</button><button class="btn ghost" id="cancel">Cancelar</button></div>`);
+  $('cancel').onclick = cerrar;
+  $('okX').onclick = async () => {
+    const b = writeBatch(db);
+    b.delete(doc(db, 'libros', l.id)); b.delete(doc(db, 'portadas', l.id));
+    if (s) b.update(doc(db, 'solicitudes', s.id), { estado: 'retirada', revisado: serverTimestamp() });
+    try { await b.commit(); } catch (e) { toast('No se ha podido retirar (' + (e.code || e.message) + ').'); return; }
+    libros = libros.filter((x) => x.id !== l.id); if (s) s.estado = 'retirada'; cerrar(); pintar(); toast('Retirado.');
+  };
+}
+
+/* ---------- rechazados ---------- */
+function filaRechazada(s) {
+  return `<div class="row-pub" id="rech_${s.id}">
+    <img src="${esc(s.portada)}" alt="">
+    <div><div class="t">${esc(s.titulo)}</div><div class="muted small">${esc(s.autor)} · ${esc(s.contactoEmail)}${s.motivo ? ' · ' + esc(s.motivo) : ''}</div></div>
+    <div class="b"><button class="btn ghost sm" data-a="escribir">Escribir</button><button class="btn ghost sm" data-a="volver">Volver a pendientes</button><button class="btn danger sm" data-a="borrar">Borrar</button></div>
+  </div>`;
+}
+function engancharRechazada(s) {
+  const el = $('rech_' + s.id);
+  el.querySelector('[data-a=escribir]').onclick = () => { location.href = correoRechazo(s); };
+  el.querySelector('[data-a=volver]').onclick = async () => {
+    try { await updateDoc(doc(db, 'solicitudes', s.id), { estado: 'pendiente' }); } catch (e) { toast('No se ha podido (' + (e.code || e.message) + ').'); return; }
+    s.estado = 'pendiente'; pintar();
+  };
+  el.querySelector('[data-a=borrar]').onclick = async () => {
+    if (!confirm('¿Borrar del todo la solicitud de «' + s.titulo + '», con sus datos de contacto?')) return;
+    try { await deleteDoc(doc(db, 'solicitudes', s.id)); } catch (e) { toast('No se ha podido borrar (' + (e.code || e.message) + ').'); return; }
+    solicitudes = solicitudes.filter((x) => x.id !== s.id); pintar();
+  };
+}
+
+/* ---------- avisar al autor ---------- */
+function correoAprobado(l, s) {
+  const nombre = (s && s.contactoNombre ? s.contactoNombre.split(' ')[0] : '');
+  const asunto = `«${l.titulo}» ya está en Lectoteca`;
+  const cuerpo = `Hola${nombre ? ', ' + nombre : ''}:
+
+¡Buenas noticias! «${l.titulo}» ya está en Lectoteca. Desde hoy, cualquiera que lo busque en la app lo encontrará con su portada y su sinopsis, y podrá ponerlo en su estantería con un toque.
+
+Te adjunto una imagen por si te apetece compartirlo con tus lectores. Este es el enlace para descargar la app:
+${PLAY}
+
+Si quieres cambiar algo de la ficha, respóndeme a este correo y lo cambio.
+
+Gracias por escribir y por confiar en Lectoteca.
+
+Un abrazo,
+David
+Lectoteca`;
+  return 'mailto:' + encodeURIComponent(s ? s.contactoEmail : '') + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+}
+function correoRechazo(s) {
+  const nombre = s.contactoNombre ? s.contactoNombre.split(' ')[0] : '';
+  const asunto = `Sobre «${s.titulo}» en Lectoteca`;
+  const cuerpo = `Hola${nombre ? ', ' + nombre : ''}:
+
+Muchas gracias por enviarnos «${s.titulo}». Lo hemos revisado y, de momento, no podemos añadirlo a Lectoteca${s.motivo ? ':\n\n' + s.motivo : '.'}
+
+Si lo arreglas, puedes volver a enviarlo cuando quieras desde el formulario. Estaremos encantados de verlo de nuevo.
+
+Un abrazo,
+David
+Lectoteca`;
+  return 'mailto:' + encodeURIComponent(s.contactoEmail) + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+}
+function dialogoAvisar(l, s, recien) {
+  abrir(`<h2>${recien ? '¡Publicado!' : 'Avisar al autor'}</h2>
+    <p class="muted">«${esc(l.titulo)}» ${recien ? 'ya está en la base de datos de Lectoteca.' : ''}</p>
+    <p class="small muted">1. Descarga la imagen para compartir.<br>2. Abre el correo (ya va escrito), adjunta la imagen y envíalo desde tu Gmail.</p>
+    <div class="actions"><button class="btn" id="img">Descargar imagen</button><button class="btn" id="mail" ${s ? '' : 'disabled'}>Abrir correo</button><button class="btn ghost" id="cancel">Cerrar</button></div>
+    <p class="small muted" style="margin-top:14px">${s && s.avisado ? 'Ya le avisaste.' : 'Cuando pulses «Abrir correo» se marcará como avisado.'}</p>`);
+  $('cancel').onclick = cerrar;
+  $('img').onclick = () => descargarImagen(l);
+  $('mail').onclick = async () => {
+    location.href = correoAprobado(l, s);
+    try { await updateDoc(doc(db, 'solicitudes', s.id), { avisado: true }); s.avisado = true; } catch (e) {}
+    cerrar(); pintar();
+  };
+}
+
+/* ---------- imagen para compartir (1080×1350, para Instagram) ---------- */
+const cargaImg = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+function lineas(g, txt, max) {
+  const out = []; let cur = '';
+  for (const w of txt.split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; }
+  if (cur) out.push(cur); return out;
+}
+async function descargarImagen(l) {
+  await document.fonts.load('600 56px Fraunces'); await document.fonts.load('700 30px "Nunito Sans"'); await document.fonts.load('600 30px "Nunito Sans"');
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#F8EBD3'); bg.addColorStop(1, '#EAD3AE'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W / 2, 600, 40, W / 2, 600, 700); glow.addColorStop(0, 'rgba(255,247,232,0.9)'); glow.addColorStop(1, 'rgba(255,247,232,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(201,142,34,0.55)'; g.lineWidth = 3; g.strokeRect(36, 36, W - 72, H - 72);
+  g.textAlign = 'center'; g.fillStyle = '#B0483C';
+  g.font = '700 40px "Nunito Sans"'; g.letterSpacing = '6px'; g.fillText('MI LIBRO YA ESTÁ EN', W / 2, 122); g.letterSpacing = '0px';
+  const logo = await cargaImg('img/lectoteca-nombre.webp'); const lw = 470, lh = lw * logo.height / logo.width; g.drawImage(logo, (W - lw) / 2, 146, lw, lh);
+  const src = await portadaDe(l.id);
+  let y = 146 + lh + 46;
+  if (src) {
+    const cv = await cargaImg(src); const maxH = 680, maxW = 500; const k = Math.min(maxW / cv.width, maxH / cv.height);
+    const cw = cv.width * k, ch = cv.height * k, cx = (W - cw) / 2;
+    g.save(); g.shadowColor = 'rgba(60,30,10,0.35)'; g.shadowBlur = 44; g.shadowOffsetY = 20; g.fillStyle = '#000'; g.fillRect(cx, y, cw, ch); g.restore();
+    g.drawImage(cv, cx, y, cw, ch); y += ch + 70;
+  }
+  g.fillStyle = '#6E2230'; g.font = '600 56px Fraunces';
+  for (const ln of lineas(g, l.titulo, 900).slice(0, 2)) { g.fillText(ln, W / 2, y); y += 62; }
+  g.fillStyle = '#7A6450'; g.font = '600 32px "Nunito Sans"'; g.fillText(l.autor, W / 2, y + 4);
+  g.fillStyle = '#6E2230'; g.font = '700 30px "Nunito Sans"'; g.fillText('Búscalo en la app · Disponible en Google Play', W / 2, H - 62);
+  c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'lectoteca-' + claveAutor(l.titulo) + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+}
+
+/* ---------- utilidades ---------- */
+function abrir(html) { const d = $('dlg'); d.style.maxWidth = ''; d.innerHTML = html; if (!d.open) d.showModal(); }
+function cerrar() { const d = $('dlg'); if (d.open) d.close(); }
+let tt; function toast(t) { let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 4000); }
+</script>
+</body>
+</html>

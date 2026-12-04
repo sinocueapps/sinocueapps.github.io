@@ -1,0 +1,74 @@
+@font-face { font-family: 'Fraunces'; font-weight: 100 900; font-display: swap; src: url(fuentes/fraunces-suave-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fraunces'; font-weight: 100 900; font-display: swap; src: url(fuentes/fraunces-suave-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF; }
+@font-face { font-family: 'Nunito Sans'; font-weight: 400; font-display: swap; src: url(fuentes/nunito-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-weight: 600; font-display: swap; src: url(fuentes/nunito-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-weight: 700; font-display: swap; src: url(fuentes/nunito-sans-latin-700-normal.woff2) format('woff2'); }
+
+/* Colores de marca de Lectoteca (los de las publicaciones de redes): pergamino, crema, ocre, granate y terracota */
+:root {
+  --bg: #F4E4C8; --bg2: #FFF7E8; --surface: #FFFCF5; --surface2: #FFF7E8;
+  --text: #4A3527; --muted: #7A6450; --faint: #937D66; --title: #6E2230;
+  --accent: #B0483C; --accent-soft: rgba(201,142,34,.16); --accent-line: rgba(201,142,34,.55);
+  --btn: #6E2230; --btn-ink: #FFF7E8; --line: rgba(201,142,34,.35); --line2: rgba(122,84,40,.28);
+  --ok: #3E7A3A; --danger: #A3312A;
+  --f-title: 'Fraunces', Georgia, serif; --f-body: 'Nunito Sans', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--f-body); }
+body { background: radial-gradient(ellipse 90% 45% at 50% 0%, #FBEFD9, transparent 75%), linear-gradient(180deg, #F4E4C8, #EAD3AE); background-attachment: fixed; min-height: 100vh; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--f-title); font-weight: 600; color: var(--title); line-height: 1.1; margin: 0; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 22px 18px 70px; }
+.logo { display: block; height: 46px; width: auto; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+.hero { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: end; margin: 26px 0 18px; }
+.hero h1 { font-size: 38px; }
+.hero p { margin: 10px 0 0; color: var(--muted); }
+.hero img { width: 120px; height: auto; justify-self: end; }
+@media (max-width: 520px) { .hero { grid-template-columns: 1fr 84px; } .hero h1 { font-size: 31px; } .hero img { width: 84px; } }
+
+.card { background: var(--surface2); border: 1.5px solid var(--line); box-shadow: 0 10px 28px rgba(60,30,10,.10); border-radius: 20px; padding: 20px 18px; margin: 16px 0; }
+.card h2 { font-size: 26px; margin-bottom: 4px; }
+.card > p.muted { margin: 0 0 12px; font-size: 15px; }
+
+.f { margin: 14px 0 0; }
+.f label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 5px; }
+.f label .opt { font-weight: 400; color: var(--faint); font-size: 13px; }
+.f .hint { color: var(--faint); font-size: 13px; margin-top: 4px; }
+input[type=text], input[type=email], input[type=url], input[type=number], select, textarea {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line2);
+  border-radius: 12px; padding: 11px 12px; outline: none; }
+textarea { min-height: 150px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+.count { float: right; font-weight: 400; color: var(--faint); font-size: 13px; }
+
+.cover { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; }
+.cover .ph { width: 120px; aspect-ratio: 2/3; border-radius: 6px; border: 1.5px dashed var(--line2); display: grid; place-items: center;
+  color: var(--faint); font-size: 13px; text-align: center; padding: 8px; background: var(--surface); overflow: hidden; }
+.cover .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin: 12px 0 0; font-size: 15px; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--btn); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px var(--f-body); border: 0;
+  border-radius: 999px; padding: 13px 22px; background: var(--btn); color: var(--btn-ink); cursor: pointer; text-decoration: none; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid rgba(163,49,42,.45); }
+.btn.sm { padding: 8px 14px; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+
+.err { color: var(--danger); font-size: 14px; margin-top: 10px; min-height: 1em; }
+.hp { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+.foot { text-align: center; color: var(--faint); font-size: 13px; margin-top: 30px; }
+
+.done { text-align: center; padding: 30px 10px; }
+.done img { width: 150px; }
+.done h2 { font-size: 34px; margin: 10px 0 8px; }
+.done p { color: var(--muted); max-width: 460px; margin: 0 auto 10px; }
+[hidden] { display: none !important; }
