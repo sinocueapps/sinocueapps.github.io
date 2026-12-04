@@ -16,7 +16,7 @@ export const PLAY = 'https://play.google.com/store/apps/details?id=com.sinocue.l
 
 export const GENEROS = ['Novela romántica', 'Romantasy', 'Fantasía', 'Ciencia ficción', 'Thriller y suspense', 'Novela negra',
   'Terror', 'Novela histórica', 'Contemporánea', 'Juvenil', 'Infantil', 'Erótica', 'Humor', 'Poesía', 'Teatro', 'Ensayo',
-  'Autoayuda y crecimiento personal', 'Biografía y memorias', 'Cómic y novela gráfica', 'Otro'];
+  'Autoayuda y crecimiento personal', 'Biografía y memorias', 'Cómic y novela gráfica', 'Librojuegos (elige tu aventura)', 'Pasatiempos y juegos', 'Otro'];
 export const IDIOMAS = [['es', 'Español'], ['ca', 'Català'], ['gl', 'Galego'], ['eu', 'Euskara'], ['en', 'English'],
   ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['pt', 'Português'], ['otro', 'Otro']];
 
