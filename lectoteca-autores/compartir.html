@@ -38,12 +38,12 @@
   <p class="foot">Lectoteca · <a href="https://play.google.com/store/apps/details?id=com.sinocue.lectoteca">Google Play</a> · <a href="./">Publica otro libro</a></p>
 </div>
 <script type="module">
-import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor } from './comun.js';
+import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor, cabecerasAppCheck } from './comun.js';
 const $ = (id) => document.getElementById(id);
 const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9_-]/g, '');
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/';
 const val = (v) => (v == null ? null : 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? Number(v.integerValue) : null);
-const doc = async (p) => { const r = await fetch(BASE + p + '?key=' + firebaseConfig.apiKey); if (!r.ok) throw new Error(r.status); const f = (await r.json()).fields || {}; const o = {}; for (const k in f) o[k] = val(f[k]); return o; };
+const doc = async (p) => { const r = await fetch(BASE + p + '?key=' + firebaseConfig.apiKey, { headers: await cabecerasAppCheck() }); if (!r.ok) throw new Error(r.status); const f = (await r.json()).fields || {}; const o = {}; for (const k in f) o[k] = val(f[k]); return o; };
 try {
   if (!id) throw new Error('sin id');
   const [l, p] = await Promise.all([doc('libros/' + id), doc('portadas/' + id).catch(() => ({}))]);

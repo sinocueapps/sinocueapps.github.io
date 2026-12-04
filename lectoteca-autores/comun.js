@@ -1,5 +1,6 @@
 /* Lectoteca · autores — configuración y utilidades comunes del formulario y del panel */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app-check.js';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyALBdKlvr2IpwSRGlhJYxxkLpk7F2Syhyc',
@@ -10,6 +11,18 @@ export const firebaseConfig = {
   appId: '1:929400694566:web:fbe26f358a6760b17c43e7'
 };
 export const app = initializeApp(firebaseConfig);
+
+/* App Check: demuestra a Firebase que las peticiones vienen de esta web (con reCAPTCHA, invisible para el usuario).
+   Clave de sitio de reCAPTCHA del proyecto lectoteca-42d34 (es pública). Vacía = sin App Check. */
+export const RECAPTCHA_KEY = '6LewOD8uAAAAAK8YrIUfuO-taVq3B11w0jwXTcqG';
+export const appCheck = RECAPTCHA_KEY
+  ? initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true })
+  : null;
+/* Cabecera para las lecturas directas (sin la librería de Firestore), como la de compartir.html. */
+export async function cabecerasAppCheck() {
+  if (!appCheck) return {};
+  try { const t = await getToken(appCheck, false); return { 'X-Firebase-AppCheck': t.token }; } catch (e) { return {}; }
+}
 
 export const ADMIN = 'sinocue.apps@gmail.com';
 export const PLAY = 'https://play.google.com/store/apps/details?id=com.sinocue.lectoteca';
