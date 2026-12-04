@@ -122,29 +122,54 @@ function lineas(g, txt, max) {
   if (cur) out.push(cur); return out;
 }
 export async function imagenCompartir(l, portada) {
-  await document.fonts.load('600 56px Fraunces'); await document.fonts.load('700 30px "Nunito Sans"'); await document.fonts.load('600 30px "Nunito Sans"');
+  await Promise.all(['600 56px Fraunces', '700 30px "Nunito Sans"', '600 30px "Nunito Sans"', '400 28px "Nunito Sans"'].map((f) => document.fonts.load(f)));
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const antes = antesDelEstreno(), CX = W / 2;
+  // fondo pergamino con la luz en el centro, marco ocre y la «costura» de la app
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#F8EBD3'); bg.addColorStop(1, '#EAD3AE'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(W / 2, 600, 40, W / 2, 600, 700); glow.addColorStop(0, 'rgba(255,247,232,0.9)'); glow.addColorStop(1, 'rgba(255,247,232,0)');
-  g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(201,142,34,0.55)'; g.lineWidth = 3; g.strokeRect(36, 36, W - 72, H - 72);
-  g.textAlign = 'center'; g.fillStyle = '#B0483C';
-  g.font = '700 40px "Nunito Sans"'; g.letterSpacing = '6px'; g.fillText(antesDelEstreno() ? 'DESDE EL ' + ESTRENO_TXT.toUpperCase() + ', MI LIBRO EN' : 'MI LIBRO YA ESTÁ EN', W / 2, 122); g.letterSpacing = '0px';
-  const logo = await cargaImg('img/lectoteca-nombre.webp'); const lw = 470, lh = lw * logo.height / logo.width; g.drawImage(logo, (W - lw) / 2, 146, lw, lh);
-  let y = 146 + lh + 46;
-  if (portada) {
-    const cv = await cargaImg(portada); const k = Math.min(500 / cv.width, 680 / cv.height);
-    const cw = cv.width * k, ch = cv.height * k, cx = (W - cw) / 2;
-    g.save(); g.shadowColor = 'rgba(60,30,10,0.35)'; g.shadowBlur = 44; g.shadowOffsetY = 20; g.fillStyle = '#000'; g.fillRect(cx, y, cw, ch); g.restore();
-    g.drawImage(cv, cx, y, cw, ch);
-    try { const s = await cargaImg(l.fundador ? 'img/sello_fundador_rojo.webp' : (l.tipo === 'editorial' ? 'img/sello_editorial.webp' : 'img/sello_indie.webp')); const ss = 160; g.drawImage(s, cx + cw - ss * 0.6, y + ch - ss * 0.78, ss, ss); } catch (e) {}
-    y += ch + 92;
+  const glow = g.createRadialGradient(CX, 620, 40, CX, 620, 720); glow.addColorStop(0, 'rgba(255,247,232,0.95)'); glow.addColorStop(1, 'rgba(255,247,232,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(201,142,34,0.6)'; g.lineWidth = 3; g.strokeRect(30, 30, W - 60, H - 60);
+  g.save(); g.setLineDash([14, 10]); g.strokeStyle = 'rgba(122,84,40,0.35)'; g.lineWidth = 2.5; g.strokeRect(48, 48, W - 96, H - 96); g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  // ---- cabecera: logotipo completo (Brizz leyendo) y el titular
+  const logo = await cargaImg('img/logo_completo.webp'); const lh = 250, lw = lh * logo.width / logo.height;
+  g.drawImage(logo, CX - lw / 2, 78, lw, lh);
+  let y = 78 + lh + 66;
+  g.fillStyle = '#6E2230'; g.font = '600 50px Fraunces';
+  g.fillText(antes ? '¡Mi libro llega el ' + ESTRENO_TXT + '!' : '¡Mi libro ya está en su estante!', CX, y);
+  const cabFin = y + 26;
+  // ---- pie: dónde encontrarlo
+  const pieY = H - 112;
+  ornamento(g, CX, pieY - 58);
+  g.fillStyle = '#6E2230'; g.font = '700 32px "Nunito Sans"';
+  g.fillText(antes ? 'Búscalo en la app desde el ' + ESTRENO_TXT : 'Búscalo en la app', CX, pieY);
+  g.fillStyle = '#7A6450'; g.font = '600 26px "Nunito Sans"';
+  g.fillText('Estante «Autores independientes» · Gratis en Google Play', CX, pieY + 42);
+  // ---- centro: portada, título y autor, centrados en el hueco que queda
+  g.font = '600 52px Fraunces'; const tl = lineas(g, l.titulo || '', 860).slice(0, 2);
+  const cv = portada ? await cargaImg(portada).catch(() => null) : null;
+  const libre = (pieY - 58 - 40) - cabFin;                       // alto disponible
+  const textoH = tl.length * 60 + 50;                            // título + autor
+  const maxCh = Math.min(540, libre - textoH - 56 - 2 * 46), k = cv ? Math.min(400 / cv.width, maxCh / cv.height) : 0;
+  const cw = cv ? cv.width * k : 0, ch = cv ? cv.height * k : 0;
+  let top = cabFin + (libre - (ch + (cv ? 56 : 0) + textoH)) / 2;
+  if (cv) {
+    const cx = CX - cw / 2;
+    g.save(); g.shadowColor = 'rgba(60,30,10,0.35)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.fillStyle = '#fff'; g.fillRect(cx, top, cw, ch); g.restore();
+    g.drawImage(cv, cx, top, cw, ch);
+    try { const s = await cargaImg(l.fundador ? 'img/sello_fundador_rojo.webp' : (l.tipo === 'editorial' ? 'img/sello_editorial.webp' : 'img/sello_indie.webp')); const ss = 150; g.drawImage(s, cx + cw - ss * 0.58, top + ch - ss * 0.72, ss, ss); } catch (e) {}
+    top += ch + 56;
   }
-  g.fillStyle = '#6E2230'; g.font = '600 56px Fraunces';
-  for (const ln of lineas(g, l.titulo, 900).slice(0, 2)) { g.fillText(ln, W / 2, y); y += 62; }
-  g.fillStyle = '#7A6450'; g.font = '600 32px "Nunito Sans"'; g.fillText(l.autor, W / 2, y + 4);
-  g.fillStyle = '#6E2230'; g.font = '700 30px "Nunito Sans"'; g.fillText(antesDelEstreno() ? 'Búscalo en la app desde el ' + ESTRENO_TXT + ' · Gratis en Google Play' : 'Búscalo en la app · Disponible en Google Play', W / 2, H - 62);
+  g.fillStyle = '#4A3527'; g.font = '600 52px Fraunces';
+  for (const ln of tl) { top += 48; g.fillText(ln, CX, top); top += 12; }
+  g.fillStyle = '#7A6450'; g.font = '600 30px "Nunito Sans"'; g.fillText(l.autor || '', CX, top + 44);
   return c;
+}
+/* adorno: línea dorada con un rombo en medio */
+function ornamento(g, x, y) {
+  g.save(); g.strokeStyle = 'rgba(201,142,34,0.75)'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(x - 150, y); g.lineTo(x - 18, y); g.moveTo(x + 18, y); g.lineTo(x + 150, y); g.stroke();
+  g.fillStyle = '#C98E22'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 9, y); g.lineTo(x, y + 9); g.lineTo(x - 9, y); g.closePath(); g.fill(); g.restore();
 }
 export function descargarCanvas(c, nombre) {
   c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
