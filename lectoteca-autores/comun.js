@@ -15,7 +15,7 @@ export const ADMIN = 'sinocue.apps@gmail.com';
 export const PLAY = 'https://play.google.com/store/apps/details?id=com.sinocue.lectoteca';
 // Correos automáticos a los autores (Google Apps Script en la cuenta de Lectoteca, ver servidor/correos-autores.gs).
 // Vacío = sin correos automáticos (el panel abre el correo ya escrito, como antes).
-export const AVISOS_URL = '';
+export const AVISOS_URL = 'https://script.google.com/macros/s/AKfycbxx04SkSBhEdY7DimtYFzeGMtokiV_pcw_PPdKc4Kqb_hayc8AkszUHkqhUgZLB2Ugm/exec';
 
 export const GENEROS = ['Novela romántica', 'Romantasy', 'Fantasía', 'Ciencia ficción', 'Thriller y suspense', 'Novela negra',
   'Terror', 'Novela histórica', 'Contemporánea', 'Juvenil', 'Infantil', 'Erótica', 'Humor', 'Poesía', 'Teatro', 'Ensayo',
