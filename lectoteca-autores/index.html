@@ -18,15 +18,15 @@
     <div class="hero">
       <div>
         <h1>Tu libro también merece que lo encuentren</h1>
-        <p>Si te autopublicas, sabes lo que es buscar tu propio libro en una app de lectura y que no aparezca. En Lectoteca queremos que tus lectores lo encuentren y lo pongan en su estantería con un toque, igual que cualquier otro.</p>
+        <p>Si te autopublicas, o publicas con una editorial pequeña e independiente, sabes lo que es buscar tu propio libro en una app de lectura y que no aparezca. En Lectoteca queremos que tus lectores lo encuentren y lo pongan en su estantería con un toque, igual que cualquier otro.</p>
       </div>
       <img src="img/brizz_wave.webp" alt="" width="120" height="139">
     </div>
 
     <div class="card">
       <h2>Cómo funciona</h2>
-      <p class="muted" style="margin:0">Rellenas la ficha de tu libro, la revisamos con cariño y, cuando esté lista, te escribimos para contártelo. Aparecerá en las búsquedas de Lectoteca con el sello de autor independiente. Es gratis y no te pedimos ninguna exclusiva: puedes estar en todas las librerías y webs que quieras.</p>
-      <p class="muted" style="margin:12px 0 0;display:flex;gap:12px;align-items:center"><img src="img/sello_fundador_rojo.webp" alt="" width="54" height="54" style="flex:none"><span><strong style="color:var(--title)">Los 100 primeros libros llevarán el Sello fundador</strong> de Lectoteca para siempre, como agradecimiento a quienes confiáis en nosotros desde el principio.</span></p>
+      <p class="muted" style="margin:0">Rellenas la ficha de tu libro, la revisamos con cariño y, cuando esté lista, te escribimos para contártelo. Aparecerá en las búsquedas de Lectoteca con el sello «Autopublicado» o «Editorial independiente». Es gratis y no te pedimos ninguna exclusiva: puedes estar en todas las librerías y webs que quieras.</p>
+      <p class="muted" style="margin:12px 0 0;display:flex;gap:12px;align-items:center"><img src="img/sello_fundador_rojo.webp" alt="" width="54" height="54" style="flex:none"><span><strong style="color:var(--title)">Los 100 primeros libros autopublicados llevarán el Sello fundador</strong> de Lectoteca para siempre, como agradecimiento a quienes confiáis en nosotros desde el principio.</span></p>
     </div>
 
     <form id="f" novalidate autocomplete="on">
@@ -42,6 +42,16 @@
         </div>
         <div class="f"><label for="autor">Nombre de autor que aparece en el libro</label><input type="text" id="autor" maxlength="120" required>
           <div class="hint">Tu nombre o tu seudónimo, exactamente como sale en la portada.</div></div>
+
+        <div class="f"><label for="tipo">¿Cómo se ha publicado?</label>
+          <select id="tipo" required>
+            <option value="">Elige una opción…</option>
+            <option value="autopublicado">Lo he autopublicado (Amazon KDP, Lulu, Bubok, Kobo, Google Play Libros, ISBN propio…)</option>
+            <option value="autoedicion">Autoedición con una empresa de servicios (pagué la maquetación, la impresión o la distribución)</option>
+            <option value="editorial">Con una editorial pequeña e independiente</option>
+          </select>
+          <div class="hint">Las editoriales que pertenecen a un gran grupo (Penguin Random House, Planeta, Anaya, SM, Santillana…) no entran: este rincón es para quien no tiene su altavoz.</div></div>
+        <div class="f" id="fEditorial" hidden><label for="editorial">Nombre de la editorial</label><input type="text" id="editorial" maxlength="120"></div>
 
         <div class="f"><label for="sinopsis">Sinopsis <span class="count" id="sinCount">0 / 2000</span></label>
           <textarea id="sinopsis" maxlength="2000" required></textarea>
@@ -84,6 +94,7 @@
         <div class="hp" aria-hidden="true"><label for="web2">No rellenar</label><input type="text" id="web2" tabindex="-1" autocomplete="off"></div>
 
         <label class="check"><input type="checkbox" id="derechos"><span>Soy quien ha escrito este libro, o tengo permiso de quien lo ha escrito, y tengo derecho a usar esta portada y esta sinopsis.</span></label>
+        <label class="check"><input type="checkbox" id="indep"><span>Mi libro es autopublicado o de una editorial pequeña e independiente que no pertenece a un gran grupo editorial. Si no lo es, Lectoteca puede retirarlo.</span></label>
         <label class="check"><input type="checkbox" id="acepta"><span>Acepto que Lectoteca muestre esta ficha, la portada y lo que escribo sobre mí en la app, y que me escriba a este correo sobre mi libro. He leído la <a href="https://sinocueapps.github.io/lectoteca-privacidad.html#autores" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
 
         <div class="err" id="err" role="alert"></div>
@@ -134,6 +145,7 @@ $('portada').onchange = async () => {
 };
 
 const val = (id) => $(id).value.trim();
+$('tipo').onchange = () => { $('fEditorial').hidden = $('tipo').value !== 'editorial'; };
 const num = (id) => { const n = parseInt($(id).value, 10); return Number.isFinite(n) ? n : 0; };
 
 function comprobar() {
@@ -141,13 +153,15 @@ function comprobar() {
   if (!val('titulo')) faltan.push('el título');
   if (!val('autor')) faltan.push('el nombre de autor');
   if (val('sinopsis').length < 20) faltan.push('la sinopsis');
+  if (!val('tipo')) faltan.push('cómo se ha publicado');
+  if (val('tipo') === 'editorial' && !val('editorial')) faltan.push('el nombre de la editorial');
   if (!val('genero')) faltan.push('el género');
   const a = num('anio'); if (a < 1900 || a > 2100) faltan.push('el año de publicación');
   if (!portada) faltan.push('la portada');
   if (!val('contactoNombre')) faltan.push('tu nombre');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('contactoEmail'))) faltan.push('un correo válido');
   if (faltan.length) return 'Nos falta ' + faltan.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.';
-  if (!$('derechos').checked || !$('acepta').checked) return 'Marca las dos casillas del final para poder enviarlo.';
+  if (!$('derechos').checked || !$('indep').checked || !$('acepta').checked) return 'Marca las tres casillas del final para poder enviarlo.';
   const e = val('enlace'); if (e && !/^https?:\/\//i.test(e)) return 'El enlace de compra tiene que empezar por https://';
   return '';
 }
@@ -160,10 +174,11 @@ $('f').onsubmit = async (ev) => {
   if (Date.now() - ult < 30000) { $('err').textContent = 'Espera unos segundos antes de enviar otro libro.'; return; }
   const d = {
     titulo: val('titulo'), autor: val('autor'), sinopsis: val('sinopsis'), genero: val('genero'), idioma: val('idioma'),
-    anio: num('anio'), portada: portada.data, contactoNombre: val('contactoNombre'), contactoEmail: val('contactoEmail'),
+    anio: num('anio'), tipo: val('tipo'), portada: portada.data, contactoNombre: val('contactoNombre'), contactoEmail: val('contactoEmail'),
     acepta: true, estado: 'pendiente', creado: serverTimestamp()
   };
   const opc = { subtitulo: val('subtitulo'), saga: val('saga'), isbn: val('isbn').replace(/[^0-9Xx-]/g, ''), enlace: val('enlace'), bio: val('bio'), web: val('web') };
+  if (d.tipo === 'editorial') opc.editorial = val('editorial');
   for (const [k, v] of Object.entries(opc)) if (v) d[k] = v;
   if (num('sagaNum') > 0 && num('sagaNum') < 100) d.sagaNum = num('sagaNum');
   if (num('paginas') > 0 && num('paginas') < 10000) d.paginas = num('paginas');

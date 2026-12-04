@@ -106,7 +106,7 @@ export async function imagenCompartir(l, portada) {
     const cw = cv.width * k, ch = cv.height * k, cx = (W - cw) / 2;
     g.save(); g.shadowColor = 'rgba(60,30,10,0.35)'; g.shadowBlur = 44; g.shadowOffsetY = 20; g.fillStyle = '#000'; g.fillRect(cx, y, cw, ch); g.restore();
     g.drawImage(cv, cx, y, cw, ch);
-    try { const s = await cargaImg(l.fundador ? 'img/sello_fundador_rojo.webp' : 'img/sello_indie.webp'); const ss = 160; g.drawImage(s, cx + cw - ss * 0.6, y + ch - ss * 0.78, ss, ss); } catch (e) {}
+    try { const s = await cargaImg(l.fundador ? 'img/sello_fundador_rojo.webp' : (l.tipo === 'editorial' ? 'img/sello_editorial.webp' : 'img/sello_indie.webp')); const ss = 160; g.drawImage(s, cx + cw - ss * 0.6, y + ch - ss * 0.78, ss, ss); } catch (e) {}
     y += ch + 92;
   }
   g.fillStyle = '#6E2230'; g.font = '600 56px Fraunces';

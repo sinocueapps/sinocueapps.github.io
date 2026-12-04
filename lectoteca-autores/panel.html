@@ -35,6 +35,7 @@
   .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); margin-left: 6px; vertical-align: middle; font-family: var(--f-body); font-weight: 600; }
   .pill.ok { color: var(--ok); border-color: rgba(62,122,58,.4); }
   .pill.warn { color: var(--accent); border-color: var(--accent-line); }
+  .pill.bad { color: #FFF7E8; background: #B0483C; border-color: #B0483C; }
   .empty { color: var(--muted); text-align: center; padding: 40px 10px; }
   .login { text-align: center; padding: 60px 10px; }
   .login img.b { width: 130px; }
@@ -148,6 +149,38 @@ function pintar() {
 }
 
 /* ---------- campos editables (los mismos para revisar y para editar) ---------- */
+const TIPOS = [['autopublicado', 'Autopublicado'], ['autoedicion', 'Autoedición con servicios'], ['editorial', 'Editorial pequeña e independiente']];
+/* Grandes grupos y sus sellos más conocidos: si la editorial que figura en Google Books coincide, el panel avisa (decides tú). */
+const GRANDES = [
+  // Penguin Random House
+  'penguin', 'random house', 'alfaguara', 'plaza & janés', 'plaza y janés', 'debolsillo', 'lumen', 'montena', 'grijalbo', 'ediciones b',
+  'salamandra', 'reservoir books', 'taurus', 'debate', 'mondadori', 'nube de tinta', 'b de blok', 'beascoa', 'sudamericana', 'aguilar', 'suma de letras',
+  // Planeta
+  'planeta', 'destino', 'seix barral', 'espasa', 'booket', 'minotauro', 'tusquets', 'temas de hoy', 'martínez roca', 'crossbooks', 'austral',
+  'ariel', 'crítica', 'paidós', 'deusto', 'timun mas', 'libros cúpula', 'zenith', 'lunwerg', 'geoplaneta', 'columna edicions', 'edicions 62',
+  // Anaya / Hachette Livre
+  'anaya', 'alianza editorial', 'cátedra', 'hachette', 'salvat', 'bruño', 'algaida', 'larousse', 'pirámide', 'tecnos',
+  // otros grupos grandes
+  'ediciones sm', 'cruïlla', 'santillana', 'edelvives', 'edebé', 'rba', 'océano', 'harpercollins', 'harper collins', 'hqñ',
+  'simon & schuster', 'macmillan', 'harlequin', 'scholastic', 'bloomsbury'];
+const esGrande = (pub) => { const x = String(pub || '').toLowerCase(); return x && (x.trim() === 'sm' || GRANDES.some((g) => x.includes(g))); };
+async function editorialSegunGoogle(s) {
+  const isbn = String(s.isbn || '').replace(/[^0-9Xx]/g, '');
+  const q = isbn.length >= 10 ? 'isbn:' + isbn : 'intitle:' + JSON.stringify(s.titulo || '') + '+inauthor:' + JSON.stringify(s.autor || '');
+  try {
+    const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&q=' + encodeURIComponent(q));
+    const j = await r.json(); const v = ((j.items || [])[0] || {}).volumeInfo || {};
+    return { pub: v.publisher || '', por: isbn.length >= 10 ? 'ISBN' : 'título y autor', hay: !!(j.items || []).length };
+  } catch (e) { return null; }
+}
+async function comprobarEditorial(s) {
+  const el = document.querySelector('#chk_' + s.id); if (!el) return;
+  const g = await editorialSegunGoogle(s);
+  if (!g) { el.innerHTML = '<span class="pill">No se ha podido comprobar en Google Books</span>'; return; }
+  if (esGrande(s.editorial) || esGrande(g.pub)) el.innerHTML = `<span class="pill bad">Ojo: posible gran grupo editorial${g.pub ? ' · Google Books: ' + esc(g.pub) : ''}</span>`;
+  else if (g.pub) el.innerHTML = `<span class="pill ${/independently published|autoedici|autor-editor/i.test(g.pub) ? 'ok' : ''}">Google Books (por ${g.por}): ${esc(g.pub)}</span>`;
+  else el.innerHTML = `<span class="pill">${g.hay ? 'Google Books no indica editorial' : 'No aparece en Google Books (normal en autopublicados)'}</span>`;
+}
 function campos(p, d) {
   const sel = (id, ops, v) => `<select id="${p}${id}">${ops.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
   const inp = (id, v, t = 'text') => `<input type="${t}" id="${p}${id}" value="${esc(v == null ? '' : v)}">`;
@@ -157,6 +190,7 @@ function campos(p, d) {
     <div class="grid4"><div class="f" style="grid-column:span 2"><label>Autor</label>${inp('autor', d.autor)}</div><div class="f"><label>Saga</label>${inp('saga', d.saga)}</div><div class="f"><label>Nº</label>${inp('sagaNum', d.sagaNum || '', 'number')}</div></div>
     <div class="grid4"><div class="f"><label>Género</label>${sel('genero', gen.map((g) => [g, g]), d.genero)}</div><div class="f"><label>Idioma</label>${sel('idioma', IDIOMAS, d.idioma)}</div>
       <div class="f"><label>Año</label>${inp('anio', d.anio, 'number')}</div><div class="f"><label>Páginas</label>${inp('paginas', d.paginas || '', 'number')}</div></div>
+    <div class="grid2"><div class="f"><label>Cómo se publicó</label>${sel('tipo', TIPOS, d.tipo || 'autopublicado')}</div><div class="f"><label>Editorial (si la hay)</label>${inp('editorial', d.editorial)}</div></div>
     <div class="grid2"><div class="f"><label>ISBN</label>${inp('isbn', d.isbn)}</div><div class="f"><label>Enlace de compra</label>${inp('enlace', d.enlace)}</div></div>
     <div class="f"><label>Sinopsis</label><textarea id="${p}sinopsis">${esc(d.sinopsis)}</textarea></div>
     <div class="grid2"><div class="f"><label>Sobre el autor</label><textarea id="${p}bio" style="min-height:70px">${esc(d.bio)}</textarea></div><div class="f"><label>Web o redes</label>${inp('web', d.web)}</div></div>`;
@@ -166,6 +200,8 @@ function leer(p) {
   const n = (id) => { const x = parseInt(v(id), 10); return Number.isFinite(x) ? x : 0; };
   const l = { titulo: v('titulo'), subtitulo: v('subtitulo'), autor: v('autor'), saga: v('saga'), sagaNum: n('sagaNum'), genero: v('genero'), idioma: v('idioma'),
     anio: n('anio'), paginas: n('paginas'), isbn: v('isbn'), enlace: v('enlace'), sinopsis: v('sinopsis'), bio: v('bio'), web: v('web') };
+  l.tipo = v('tipo') === 'editorial' ? 'editorial' : 'autopublicado';      // la autoedición con servicios cuenta como autopublicado
+  l.editorial = l.tipo === 'editorial' ? v('editorial') : '';
   l.autorClave = claveAutor(l.autor); l.palabras = palabras(l); l.indie = true;
   return l;
 }
@@ -178,6 +214,8 @@ function fichaPendiente(s) {
       <h3>${esc(s.titulo)}</h3>
       <p class="meta">Recibido el ${fecha(s.creado)}</p>
       <div class="contact">Contacto: <strong>${esc(s.contactoNombre)}</strong> · <a href="mailto:${esc(s.contactoEmail)}">${esc(s.contactoEmail)}</a></div>
+      <div class="contact">Dice: <strong>${esc((TIPOS.find((t) => t[0] === s.tipo) || [0, 'no lo indica (formulario antiguo)'])[1])}</strong>${s.editorial ? ' · ' + esc(s.editorial) : ''}${s.enlace ? ' · <a href="' + esc(s.enlace) + '" target="_blank" rel="noopener">ver dónde se vende</a>' : ''}</div>
+      <div class="contact" id="chk_${s.id}"><span class="pill">Comprobando la editorial…</span></div>
       ${campos('p_' + s.id + '_', s)}
       <div class="actions"><button class="btn" data-a="aprobar">Aprobar y publicar</button><button class="btn danger" data-a="rechazar">Rechazar</button></div>
     </div></div>`;
@@ -186,12 +224,13 @@ function enganchar(s) {
   const el = $('it_' + s.id);
   el.querySelector('[data-a=aprobar]').onclick = () => aprobar(s);
   el.querySelector('[data-a=rechazar]').onclick = () => rechazar(s);
+  comprobarEditorial(s);
 }
 async function aprobar(s) {
   const l = leer('p_' + s.id + '_');
   if (!l.titulo || !l.autor || !l.sinopsis) { toast('Faltan título, autor o sinopsis.'); return; }
   l.solicitudId = s.id; l.publicado = serverTimestamp();
-  l.fundador = libros.filter((x) => x.fundador).length < 100;   // los 100 primeros: Sello fundador
+  l.fundador = l.tipo !== 'editorial' && libros.filter((x) => x.fundador).length < 100;   // los 100 primeros autopublicados: Sello fundador
   const ref = doc(collection(db, 'libros'));
   const b = writeBatch(db);
   b.set(ref, l);
@@ -225,7 +264,7 @@ function filaPublicado(l, s) {
   const av = s && s.avisado ? '<span class="pill ok">avisado</span>' : '<span class="pill warn">sin avisar</span>';
   return `<div class="row-pub" id="pub_${l.id}">
     <img data-cv="${l.id}" alt="">
-    <div><div class="t">${esc(l.titulo)} ${av}${l.fundador ? ' <span class="pill">fundador</span>' : ''}</div><div class="muted small">${esc(l.autor)} · ${esc(l.genero)}${l.publicado ? ' · ' + fecha(l.publicado) : ''}</div></div>
+    <div><div class="t">${esc(l.titulo)} ${av}${l.fundador ? ' <span class="pill">fundador</span>' : ''}${l.tipo === 'editorial' ? ' <span class="pill">editorial</span>' : ''}</div><div class="muted small">${esc(l.autor)} · ${esc(l.genero)}${l.publicado ? ' · ' + fecha(l.publicado) : ''}</div></div>
     <div class="b"><button class="btn ghost sm" data-a="avisar">Avisar</button><button class="btn ghost sm" data-a="imagen">Imagen</button><button class="btn ghost sm" data-a="editar">Editar</button><button class="btn danger sm" data-a="retirar">Retirar</button></div>
   </div>`;
 }
@@ -253,6 +292,7 @@ function editar(l) {
   $('cancel').onclick = cerrar;
   $('okE').onclick = async () => {
     const n = leer('e_');
+    if (n.tipo === 'editorial') n.fundador = false;   // el sello fundador es solo para autopublicados
     try { await updateDoc(doc(db, 'libros', l.id), n); } catch (e) { toast('No se ha podido guardar (' + (e.code || e.message) + ').'); return; }
     Object.assign(l, n); cerrar(); pintar(); toast('Guardado.');
   };
