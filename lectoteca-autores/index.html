@@ -54,7 +54,7 @@
         <div class="f" id="fEditorial" hidden><label for="editorial">Nombre de la editorial</label><input type="text" id="editorial" maxlength="120"></div>
 
         <div class="f"><label for="sinopsis">Sinopsis <span class="count" id="sinCount">0 / 2000</span></label>
-          <textarea id="sinopsis" maxlength="2000" required></textarea>
+          <textarea id="sinopsis" required></textarea>
           <div class="hint">La de la contraportada es perfecta. Sin spoilers, por favor.</div></div>
 
         <div class="row">
@@ -62,7 +62,7 @@
           <div class="f"><label for="idioma">Idioma del libro</label><select id="idioma" required></select></div>
         </div>
         <div class="row">
-          <div class="f"><label for="anio">Año de publicación</label><input type="number" id="anio" min="1900" max="2100" inputmode="numeric" required></div>
+          <div class="f"><label for="anio">Año de publicación</label><input type="number" id="anio" min="1900" max="2100" inputmode="numeric" placeholder="Escribe el año" required></div>
           <div class="f"><label for="paginas">Páginas <span class="opt">(opcional)</span></label><input type="number" id="paginas" min="1" max="9999" inputmode="numeric"></div>
         </div>
         <div class="f"><label for="isbn">ISBN <span class="opt">(opcional)</span></label><input type="text" id="isbn" maxlength="20" inputmode="numeric">
@@ -89,7 +89,7 @@
           <div class="f"><label for="contactoEmail">Tu correo</label><input type="email" id="contactoEmail" maxlength="120" autocomplete="email" required></div>
         </div>
         <div class="f"><label for="bio">Unas líneas sobre ti <span class="opt">(opcional, se ve en tu página de autor)</span> <span class="count" id="bioCount">0 / 500</span></label>
-          <textarea id="bio" maxlength="500" style="min-height:90px"></textarea></div>
+          <textarea id="bio" style="min-height:90px"></textarea></div>
         <div class="f"><label for="web">Tu web o tus redes <span class="opt">(opcional, se ve en tu página de autor)</span></label><input type="text" id="web" maxlength="300" placeholder="https://… o @tuusuario"></div>
         <div class="hp" aria-hidden="true"><label for="web2">No rellenar</label><input type="text" id="web2" tabindex="-1" autocomplete="off"></div>
 
@@ -126,9 +126,9 @@ const $ = (id) => document.getElementById(id);
 
 $('genero').insertAdjacentHTML('beforeend', GENEROS.map((g) => `<option>${g}</option>`).join(''));
 $('idioma').innerHTML = IDIOMAS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
-$('anio').placeholder = String(new Date().getFullYear());
 
-const cuenta = (id, out, max) => { const f = () => { $(out).textContent = $(id).value.length + ' / ' + max; }; $(id).addEventListener('input', f); f(); };
+// sin «maxlength»: si se pega un texto más largo, no se corta a mitad de palabra; el contador se pone en rojo y se avisa al enviar
+const cuenta = (id, out, max) => { const f = () => { const n = $(id).value.length; $(out).textContent = n + ' / ' + max; $(out).classList.toggle('pasado', n > max); }; $(id).addEventListener('input', f); f(); };
 cuenta('sinopsis', 'sinCount', 2000); cuenta('bio', 'bioCount', 500);
 
 let portada = null;
@@ -161,6 +161,8 @@ function comprobar() {
   if (!val('contactoNombre')) faltan.push('tu nombre');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('contactoEmail'))) faltan.push('un correo válido');
   if (faltan.length) return 'Nos falta ' + faltan.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.';
+  if (val('sinopsis').length > 2000) return 'La sinopsis tiene ' + val('sinopsis').length + ' caracteres y el máximo es 2.000. Recórtala un poco para que se lea entera.';
+  if (val('bio').length > 500) return 'Las líneas sobre ti tienen ' + val('bio').length + ' caracteres y el máximo es 500. Recórtalas un poco para que se lean enteras.';
   if (!$('derechos').checked || !$('indep').checked || !$('acepta').checked) return 'Marca las tres casillas del final para poder enviarlo.';
   const e = val('enlace'); if (e && !/^https?:\/\//i.test(e)) return 'El enlace de compra tiene que empezar por https://';
   return '';
@@ -218,10 +220,11 @@ function mostrarHecho() {
 }
 $('otro').onclick = () => {
   for (const id of ['titulo', 'subtitulo', 'saga', 'sagaNum', 'sinopsis', 'anio', 'paginas', 'isbn', 'enlace']) $(id).value = '';
-  $('genero').value = ''; portada = null; $('portada').value = ''; $('ph').textContent = 'Aquí verás tu portada'; $('elegir').textContent = 'Elegir imagen';
+  $('genero').value = ''; if (window.refrescarSelects) window.refrescarSelects(); portada = null; $('portada').value = ''; $('ph').textContent = 'Aquí verás tu portada'; $('elegir').textContent = 'Elegir imagen';
   $('sinopsis').dispatchEvent(new Event('input'));
   $('hecho').hidden = true; $('formulario').hidden = false; scrollTo(0, 0);
 };
 </script>
+<script type="module" src="selector.js"></script>
 </body>
 </html>
