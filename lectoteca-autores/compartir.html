@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Tu libro ya está en Lectoteca</title>
 <link rel="icon" href="img/icono.png">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=20261204e">
 <style>
   .prev { width: 100%; max-width: 420px; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 12px 30px rgba(60,30,10,.18); }
   .txt { width: 100%; min-height: 120px; }
@@ -38,7 +38,7 @@
   <p class="foot">Lectoteca · <a href="https://play.google.com/store/apps/details?id=com.sinocue.lectoteca">Google Play</a> · <a href="./">Publica otro libro</a></p>
 </div>
 <script type="module">
-import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor, cabecerasAppCheck, antesDelEstreno, ESTRENO_TXT } from './comun.js';
+import { PLAY, firebaseConfig, imagenCompartir, descargarCanvas, claveAutor, cabecerasAppCheck, antesDelEstreno, ESTRENO_TXT } from './comun.js?v=20261206a';
 const $ = (id) => document.getElementById(id);
 const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9_-]/g, '');
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents/';

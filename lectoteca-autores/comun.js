@@ -57,8 +57,8 @@ export function palabras(l) {
     out.add(w);
     for (let i = 3; i < w.length; i++) out.add(w.slice(0, i));
   }
-  const isbn = String(l.isbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
-  if (isbn) out.add(isbn.toLowerCase());
+  // los códigos (ISBN de cada formato y ASIN de Kindle) también sirven para encontrar el libro
+  for (const c of [l.isbn, l.isbn2, l.asin]) { const k = String(c || '').replace(/[^0-9A-Za-z]/g, '').toLowerCase(); if (k.length >= 10) out.add(k); }
   return [...out].slice(0, 150);
 }
 
@@ -68,6 +68,15 @@ export function claveAutor(nombre) { return norm(nombre).replace(/ /g, '-').slic
    dos solicitudes con la misma clave, así que el mismo libro no se puede enviar dos veces. */
 export function claveLibro(titulo, autor) { return ('k-' + norm(titulo).replace(/ /g, '-').slice(0, 100) + '--' + claveAutor(autor)).slice(0, 200); }
 export const isbnLimpio = (s) => String(s || '').replace(/[^0-9Xx]/g, '').toLowerCase();
+/* ¿El ISBN es correcto? Se comprueba la cifra de control (detecta casi cualquier errata al copiarlo). */
+export function isbnValido(s) {
+  const d = String(s || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  if (/^97[89]\d{10}$/.test(d)) { let t = 0; for (let i = 0; i < 12; i++) t += +d[i] * (i % 2 ? 3 : 1); return (10 - (t % 10)) % 10 === +d[12]; }
+  if (/^\d{9}[\dX]$/.test(d)) { let t = 0; for (let i = 0; i < 10; i++) t += (d[i] === 'X' ? 10 : +d[i]) * (10 - i); return t % 11 === 0; }
+  return false;
+}
+/* ASIN de Amazon para libros Kindle: «B0» y 8 letras o números */
+export const asinValido = (s) => /^B0[0-9A-Z]{8}$/.test(String(s || '').trim().toUpperCase());
 
 /* Huella de una portada (dHash de 64 bits): dos imágenes casi iguales dan huellas casi iguales,
    aunque cambien el tamaño, la compresión o un poco el color. */

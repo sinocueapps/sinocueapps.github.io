@@ -8,7 +8,7 @@
 <meta property="og:title" content="Publica tu libro en Lectoteca">
 <meta property="og:description" content="Si te autopublicas, tu libro también merece aparecer cuando alguien lo busca.">
 <link rel="icon" href="img/icono.png">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=20261204e">
 </head>
 <body>
 <div class="wrap">
@@ -65,8 +65,14 @@
           <div class="f"><label for="anio">Año de publicación</label><input type="number" id="anio" min="1900" max="2100" inputmode="numeric" placeholder="Escribe el año" required></div>
           <div class="f"><label for="paginas">Páginas <span class="opt">(opcional)</span></label><input type="number" id="paginas" min="1" max="9999" inputmode="numeric"></div>
         </div>
-        <div class="f"><label for="isbn">ISBN <span class="opt">(opcional)</span></label><input type="text" id="isbn" maxlength="20" inputmode="numeric">
-          <div class="hint">Si no tiene ISBN no pasa nada: muchos libros autopublicados no lo tienen.</div></div>
+        <div class="f"><label for="isbn">ISBN <span class="opt">(opcional)</span></label><input type="text" id="isbn" maxlength="20" inputmode="numeric" placeholder="978…">
+          <div class="hint">El de la versión en papel, si la hay: es el número que va encima del código de barras. Si no tiene ISBN no pasa nada: muchos libros autopublicados no lo tienen.</div></div>
+        <div class="row">
+          <div class="f"><label for="isbn2">Otro ISBN <span class="opt">(opcional)</span></label><input type="text" id="isbn2" maxlength="20" inputmode="numeric" placeholder="978…">
+            <div class="hint">Si tienes otro formato con ISBN propio (tapa dura, ebook…).</div></div>
+          <div class="f"><label for="asin">ASIN de Kindle <span class="opt">(opcional)</span></label><input type="text" id="asin" maxlength="12" autocapitalize="characters" placeholder="B0…">
+            <div class="hint">Si el ebook solo está en Amazon. Lo verás en su página, en «Detalles del producto».</div></div>
+        </div>
         <div class="f"><label for="enlace">Dónde se puede comprar o leer <span class="opt">(opcional)</span></label><input type="url" id="enlace" maxlength="300" placeholder="https://…"></div>
 
         <div class="f"><label>Portada</label>
@@ -118,7 +124,7 @@
 </div>
 
 <script type="module">
-import { app, GENEROS, IDIOMAS, ADMIN, portadaLigera, norm, claveAutor, claveLibro, isbnLimpio } from './comun.js';
+import { app, GENEROS, IDIOMAS, ADMIN, portadaLigera, norm, claveAutor, claveLibro, isbnLimpio, isbnValido, asinValido } from './comun.js?v=20261206a';
 import { getFirestore, collection, doc, setDoc, getDocs, query, where, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const db = getFirestore(app);
@@ -164,6 +170,9 @@ function comprobar() {
   if (val('sinopsis').length > 2000) return 'La sinopsis tiene ' + val('sinopsis').length + ' caracteres y el máximo es 2.000. Recórtala un poco para que se lea entera.';
   if (val('bio').length > 500) return 'Las líneas sobre ti tienen ' + val('bio').length + ' caracteres y el máximo es 500. Recórtalas un poco para que se lean enteras.';
   if (!$('derechos').checked || !$('indep').checked || !$('acepta').checked) return 'Marca las tres casillas del final para poder enviarlo.';
+  for (const [id, que] of [['isbn', 'El ISBN'], ['isbn2', 'El otro ISBN']]) { const v = val(id); if (v && !isbnValido(v)) return que + ' no parece correcto: revisa que esté completo (10 o 13 cifras) y sin erratas. Si no lo tienes a mano, déjalo en blanco.'; }
+  if (val('isbn') && val('isbn2') && isbnLimpio(val('isbn')) === isbnLimpio(val('isbn2'))) return 'Has puesto el mismo ISBN dos veces: deja solo uno.';
+  if (val('asin') && !asinValido(val('asin'))) return 'El ASIN de Kindle empieza por B0 y tiene 10 letras o números (por ejemplo, B0ABC12345).';
   const e = val('enlace'); if (e && !/^https?:\/\//i.test(e)) return 'El enlace de compra tiene que empezar por https://';
   return '';
 }
@@ -179,7 +188,7 @@ $('f').onsubmit = async (ev) => {
     anio: num('anio'), tipo: val('tipo'), portada: portada.data, contactoNombre: val('contactoNombre'), contactoEmail: val('contactoEmail'),
     acepta: true, estado: 'pendiente', creado: serverTimestamp()
   };
-  const opc = { subtitulo: val('subtitulo'), saga: val('saga'), isbn: val('isbn').replace(/[^0-9Xx-]/g, ''), enlace: val('enlace'), bio: val('bio'), web: val('web') };
+  const opc = { subtitulo: val('subtitulo'), saga: val('saga'), isbn: val('isbn').replace(/[^0-9Xx-]/g, ''), isbn2: val('isbn2').replace(/[^0-9Xx-]/g, ''), asin: val('asin').toUpperCase().replace(/[^0-9A-Z]/g, ''), enlace: val('enlace'), bio: val('bio'), web: val('web') };
   if (d.tipo === 'editorial') opc.editorial = val('editorial');
   for (const [k, v] of Object.entries(opc)) if (v) d[k] = v;
   if (num('sagaNum') > 0 && num('sagaNum') < 100) d.sagaNum = num('sagaNum');
@@ -199,14 +208,14 @@ $('f').onsubmit = async (ev) => {
   } finally { $('enviar').disabled = false; $('enviar').textContent = 'Enviar mi libro'; }
 };
 
-/* ¿Está ya publicado? Mismo autor y mismo título, o mismo ISBN. */
+/* ¿Está ya publicado? Mismo autor y mismo título, o alguno de sus códigos (ISBN, otro ISBN, ASIN). */
 async function yaPublicado(d) {
-  const t = norm(d.titulo), i = isbnLimpio(d.isbn);
+  const t = norm(d.titulo), cods = [d.isbn, d.isbn2, d.asin].map((c) => String(c || '').replace(/[^0-9A-Za-z]/g, '').toLowerCase()).filter((c) => c.length >= 10);
   try {
     const qs = [getDocs(query(collection(db, 'libros'), where('autorClave', '==', claveAutor(d.autor)), limit(20)))];
-    if (i.length >= 10) qs.push(getDocs(query(collection(db, 'libros'), where('palabras', 'array-contains', i), limit(5))));
+    cods.forEach((c) => qs.push(getDocs(query(collection(db, 'libros'), where('palabras', 'array-contains', c), limit(5)))));
     const rs = await Promise.all(qs);
-    return rs.some((r, k) => r.docs.some((x) => (k === 0 ? norm(x.data().titulo) === t : isbnLimpio(x.data().isbn) === i)));
+    return rs.some((r, k) => r.docs.some((x) => k === 0 ? norm(x.data().titulo) === t : true));
   } catch (e) { return false; }      // si no se puede comprobar, lo detectará el panel
 }
 function avisoRepetido() {
@@ -219,12 +228,12 @@ function mostrarHecho() {
   $('formulario').hidden = true; $('hecho').hidden = false; scrollTo(0, 0);
 }
 $('otro').onclick = () => {
-  for (const id of ['titulo', 'subtitulo', 'saga', 'sagaNum', 'sinopsis', 'anio', 'paginas', 'isbn', 'enlace']) $(id).value = '';
+  for (const id of ['titulo', 'subtitulo', 'saga', 'sagaNum', 'sinopsis', 'anio', 'paginas', 'isbn', 'isbn2', 'asin', 'enlace']) $(id).value = '';
   $('genero').value = ''; if (window.refrescarSelects) window.refrescarSelects(); portada = null; $('portada').value = ''; $('ph').textContent = 'Aquí verás tu portada'; $('elegir').textContent = 'Elegir imagen';
   $('sinopsis').dispatchEvent(new Event('input'));
   $('hecho').hidden = true; $('formulario').hidden = false; scrollTo(0, 0);
 };
 </script>
-<script type="module" src="selector.js"></script>
+<script type="module" src="selector.js?v=20261204e"></script>
 </body>
 </html>

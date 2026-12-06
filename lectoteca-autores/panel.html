@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lectoteca · Panel de autores</title>
 <link rel="icon" href="img/icono.png">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=20261204e">
 <style>
   .wrap { max-width: 980px; }
   .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -81,7 +81,7 @@
 <dialog id="dlg"></dialog>
 
 <script type="module">
-import { app, ADMIN, PLAY, AVISOS_URL, GENEROS, IDIOMAS, palabras, claveAutor, esc, imagenCompartir, descargarCanvas, norm, isbnLimpio, huellaImagen, distanciaHuellas } from './comun.js';
+import { app, ADMIN, PLAY, AVISOS_URL, GENEROS, IDIOMAS, palabras, claveAutor, esc, imagenCompartir, descargarCanvas, norm, isbnLimpio, huellaImagen, distanciaHuellas } from './comun.js?v=20261206a';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
@@ -191,7 +191,7 @@ function campos(p, d) {
     <div class="grid4"><div class="f"><label>Género</label>${sel('genero', gen.map((g) => [g, g]), d.genero)}</div><div class="f"><label>Idioma</label>${sel('idioma', IDIOMAS, d.idioma)}</div>
       <div class="f"><label>Año</label>${inp('anio', d.anio, 'number')}</div><div class="f"><label>Páginas</label>${inp('paginas', d.paginas || '', 'number')}</div></div>
     <div class="grid2"><div class="f"><label>Cómo se publicó</label>${sel('tipo', TIPOS, d.tipo || 'autopublicado')}</div><div class="f"><label>Editorial (si la hay)</label>${inp('editorial', d.editorial)}</div></div>
-    <div class="grid2"><div class="f"><label>ISBN</label>${inp('isbn', d.isbn)}</div><div class="f"><label>Enlace de compra</label>${inp('enlace', d.enlace)}</div></div>
+    <div class="grid4"><div class="f"><label>ISBN</label>${inp('isbn', d.isbn)}</div><div class="f"><label>Otro ISBN</label>${inp('isbn2', d.isbn2)}</div><div class="f"><label>ASIN Kindle</label>${inp('asin', d.asin)}</div><div class="f"><label>Enlace de compra</label>${inp('enlace', d.enlace)}</div></div>
     <div class="f"><label>Sinopsis</label><textarea id="${p}sinopsis">${esc(d.sinopsis)}</textarea></div>
     <div class="grid2"><div class="f"><label>Sobre el autor</label><textarea id="${p}bio" style="min-height:70px">${esc(d.bio)}</textarea></div><div class="f"><label>Web o redes</label>${inp('web', d.web)}</div></div>`;
 }
@@ -199,7 +199,7 @@ function leer(p) {
   const v = (id) => ($(p + id) ? $(p + id).value.trim() : '');
   const n = (id) => { const x = parseInt(v(id), 10); return Number.isFinite(x) ? x : 0; };
   const l = { titulo: v('titulo'), subtitulo: v('subtitulo'), autor: v('autor'), saga: v('saga'), sagaNum: n('sagaNum'), genero: v('genero'), idioma: v('idioma'),
-    anio: n('anio'), paginas: n('paginas'), isbn: v('isbn'), enlace: v('enlace'), sinopsis: v('sinopsis'), bio: v('bio'), web: v('web') };
+    anio: n('anio'), paginas: n('paginas'), isbn: v('isbn'), isbn2: v('isbn2'), asin: v('asin').toUpperCase(), enlace: v('enlace'), sinopsis: v('sinopsis'), bio: v('bio'), web: v('web') };
   l.tipo = v('tipo') === 'editorial' ? 'editorial' : 'autopublicado';      // la autoedición con servicios cuenta como autopublicado
   l.editorial = l.tipo === 'editorial' ? v('editorial') : '';
   l.autorClave = claveAutor(l.autor); l.palabras = palabras(l); l.indie = true;
@@ -241,13 +241,14 @@ function tituloParecido(a, b) {
 const ESTADO = { pendiente: 'pendiente', aprobada: 'publicado', rechazada: 'rechazado', retirada: 'retirado' };
 async function comprobarRepetidos(s) {
   const el = document.querySelector('#dup_' + s.id); if (!el) return;
-  const hs = await huellaDe(s), i = isbnLimpio(s.isbn), a = norm(s.autor), out = [];
+  const cods = (x) => [x && x.isbn, x && x.isbn2, x && x.asin].map((c) => String(c || '').replace(/[^0-9A-Za-z]/g, '').toLowerCase()).filter((c) => c.length >= 10);
+  const hs = await huellaDe(s), mios = cods(s), a = norm(s.autor), out = [];
   for (const o of solicitudes) {
     if (o.id === s.id) continue;
     const lib = o.libroId ? libros.find((l) => l.id === o.libroId) : null;       // si se editó al publicarlo, cuenta lo publicado
-    const t = lib ? lib.titulo : o.titulo, au = lib ? lib.autor : o.autor, oi = isbnLimpio(lib ? lib.isbn : o.isbn);
+    const t = lib ? lib.titulo : o.titulo, au = lib ? lib.autor : o.autor, suyos = cods(lib || o);
     const por = [];
-    if (i.length >= 10 && oi === i) por.push('mismo ISBN');
+    if (mios.some((c) => suyos.includes(c))) por.push('mismo ISBN o ASIN');
     if (a && norm(au) === a && tituloParecido(s.titulo, t)) por.push('mismo autor y título parecido');
     const d = distanciaHuellas(hs, await huellaDe(o)); if (d <= 6) por.push('portada casi igual');
     if (por.length) out.push(`<span class="pill bad">Ojo: posible repetido de «${esc(t)}» de ${esc(au)} (${ESTADO[o.estado] || esc(o.estado)}) · ${por.join(', ')}</span>`);
