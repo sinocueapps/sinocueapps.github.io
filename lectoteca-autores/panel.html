@@ -150,7 +150,7 @@ function pintar() {
 
 /* ---------- campos editables (los mismos para revisar y para editar) ---------- */
 const TIPOS = [['autopublicado', 'Autopublicado'], ['autoedicion', 'Autoedición con servicios'], ['editorial', 'Editorial pequeña e independiente']];
-/* Grandes grupos y sus sellos más conocidos: si la editorial que figura en Google Books coincide, el panel avisa (decides tú). */
+/* Grandes grupos y sus sellos más conocidos: si la editorial que figura en Open Library coincide, el panel avisa (decides tú). */
 const GRANDES = [
   // Penguin Random House
   'penguin', 'random house', 'alfaguara', 'plaza & janés', 'plaza y janés', 'debolsillo', 'lumen', 'montena', 'grijalbo', 'ediciones b',
@@ -164,22 +164,26 @@ const GRANDES = [
   'ediciones sm', 'cruïlla', 'santillana', 'edelvives', 'edebé', 'rba', 'océano', 'harpercollins', 'harper collins', 'hqñ',
   'simon & schuster', 'macmillan', 'harlequin', 'scholastic', 'bloomsbury'];
 const esGrande = (pub) => { const x = String(pub || '').toLowerCase(); return x && (x.trim() === 'sm' || GRANDES.some((g) => x.includes(g))); };
-async function editorialSegunGoogle(s) {
+/* Editorial según Open Library (Google Books ya no se usa desde el 7-dic-2026) */
+async function editorialSegunOL(s) {
   const isbn = String(s.isbn || '').replace(/[^0-9Xx]/g, '');
-  const q = isbn.length >= 10 ? 'isbn:' + isbn : 'intitle:' + JSON.stringify(s.titulo || '') + '+inauthor:' + JSON.stringify(s.autor || '');
   try {
-    const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&q=' + encodeURIComponent(q));
-    const j = await r.json(); const v = ((j.items || [])[0] || {}).volumeInfo || {};
-    return { pub: v.publisher || '', por: isbn.length >= 10 ? 'ISBN' : 'título y autor', hay: !!(j.items || []).length };
+    if (isbn.length >= 10) {
+      const r = await fetch('https://openlibrary.org/isbn/' + isbn + '.json');
+      if (r.ok) { const j = await r.json(); return { pub: (j.publishers || [])[0] || '', por: 'ISBN', hay: true }; }
+    }
+    const r = await fetch('https://openlibrary.org/search.json?limit=3&fields=publisher&title=' + encodeURIComponent(s.titulo || '') + '&author=' + encodeURIComponent(s.autor || ''));
+    const j = await r.json(); const d = (j.docs || [])[0] || {};
+    return { pub: (d.publisher || [])[0] || '', por: 'título y autor', hay: !!(j.docs || []).length };
   } catch (e) { return null; }
 }
 async function comprobarEditorial(s) {
   const el = document.querySelector('#chk_' + s.id); if (!el) return;
-  const g = await editorialSegunGoogle(s);
-  if (!g) { el.innerHTML = '<span class="pill">No se ha podido comprobar en Google Books</span>'; return; }
-  if (esGrande(s.editorial) || esGrande(g.pub)) el.innerHTML = `<span class="pill bad">Ojo: posible gran grupo editorial${g.pub ? ' · Google Books: ' + esc(g.pub) : ''}</span>`;
-  else if (g.pub) el.innerHTML = `<span class="pill ${/independently published|autoedici|autor-editor/i.test(g.pub) ? 'ok' : ''}">Google Books (por ${g.por}): ${esc(g.pub)}</span>`;
-  else el.innerHTML = `<span class="pill">${g.hay ? 'Google Books no indica editorial' : 'No aparece en Google Books (normal en autopublicados)'}</span>`;
+  const g = await editorialSegunOL(s);
+  if (!g) { el.innerHTML = '<span class="pill">No se ha podido comprobar en Open Library</span>'; return; }
+  if (esGrande(s.editorial) || esGrande(g.pub)) el.innerHTML = `<span class="pill bad">Ojo: posible gran grupo editorial${g.pub ? ' · Open Library: ' + esc(g.pub) : ''}</span>`;
+  else if (g.pub) el.innerHTML = `<span class="pill ${/independently published|autoedici|autor-editor/i.test(g.pub) ? 'ok' : ''}">Open Library (por ${g.por}): ${esc(g.pub)}</span>`;
+  else el.innerHTML = `<span class="pill">${g.hay ? 'Open Library no indica editorial' : 'No aparece en Open Library (normal en autopublicados)'}</span>`;
 }
 function campos(p, d) {
   const sel = (id, ops, v) => `<select id="${p}${id}">${ops.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
