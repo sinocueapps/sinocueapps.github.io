@@ -20,7 +20,7 @@
 <body>
 <main id="privacidad">
 <h1>Política de privacidad de Lectoteca</h1>
-<p class="fecha">Última actualización: 4 de diciembre de 2026</p>
+<p class="fecha">Última actualización: 8 de diciembre de 2026</p>
 
 <p><strong>En resumen:</strong> Lectoteca no tiene cuentas, ni anuncios, ni estadísticas de uso. Tu biblioteca, tus notas y tus fotos se guardan solo en tu dispositivo. Nosotros no recibimos ninguno de tus datos. Si compras Lectoteca Completa, el pago lo hace Google Play y nosotros no vemos tus datos de pago. Solo si eres autor o autora y nos envías tu libro desde nuestra web, guardamos los datos de contacto que nos das (apartado 13).</p>
 
@@ -39,7 +39,6 @@
 <p>Algunas funciones consultan servicios públicos de internet. La app les envía solo lo imprescindible para responder, a través de una conexión cifrada (https). Ninguno de estos envíos incluye tu nombre, tu correo ni ningún identificador tuyo.</p>
 <table>
   <tr><th>Qué se envía</th><th>A quién</th><th>Para qué</th></tr>
-  <tr><td>El título, el autor o el ISBN que buscas</td><td>Nuestro intermediario en Cloudflare (lectoteca-libros.sinocue-apps.workers.dev), que se lo pregunta a Google Books</td><td>Encontrar el libro con su ISBN, portada y sinopsis. El intermediario no guarda quién busca: solo guarda durante 30 días la respuesta a cada búsqueda, sin ningún dato tuyo, para no repetirla. Cloudflare y Google reciben la consulta como cualquier servicio web (incluida la dirección IP de la conexión)</td></tr>
   <tr><td>El título, el autor o el ISBN que buscas, el género que eliges en «Autores independientes» y, si añades o quitas un libro de autor independiente, solo el identificador de ese libro</td><td>Nuestra base de datos de autores independientes (Google Firebase, servidores en la Unión Europea)</td><td>Encontrar libros autopublicados y llevar la cuenta de en cuántas estanterías está cada uno (solo un número, sin saber de quién). Para que solo la Lectoteca original de Google Play pueda consultarla, Android añade un pase de Firebase App Check (Play Integrity) que comprueba la app y el dispositivo, sin tu nombre, tu correo ni tu biblioteca</td></tr>
   <tr><td>El título, el autor o el ISBN que buscas</td><td>Open Library (Internet Archive), Wikidata y Wikipedia</td><td>Completar la ficha del libro, su sinopsis y su portada</td></tr>
   <tr><td>El ISBN de un libro escaneado que Open Library no encuentra</td><td>ISFDB (isfdb.org)</td><td>Encontrar la ficha de libros de ciencia ficción y fantasía</td></tr>
@@ -91,7 +90,6 @@
 <p>Los datos de los libros y del tiempo vienen de servicios públicos y gratuitos para quien usa la app. Lectoteca los usa respetando sus condiciones: se identifica con un nombre y un contacto, hace pocas consultas, guarda los resultados en el dispositivo para no repetirlas y cita cada fuente en <em>Perfil</em> y en la ficha de cada libro.</p>
 <table>
   <tr><th>Fuente</th><th>Qué aporta</th><th>Licencia</th></tr>
-  <tr><td>Google Books (a través de nuestro intermediario)</td><td>Fichas de libros, ISBN, portadas y sinopsis</td><td>Condiciones de la API de Google Books; se indica «Google Books» como fuente en la ficha de cada libro. Es gratis para todos los usuarios: la compra de la app no da acceso a nada que venga de Google</td></tr>
   <tr><td>Open Library (Internet Archive)</td><td>Fichas de libros, ISBN y portadas</td><td>Datos abiertos; Internet Archive no reclama derechos sobre ellos</td></tr>
   <tr><td>ISFDB (isfdb.org)</td><td>Fichas de ciencia ficción y fantasía por ISBN (último recurso al escanear)</td><td>CC BY 4.0</td></tr>
   <tr><td>Wikidata</td><td>Autores, sagas y relación entre traducciones y obras originales</td><td>CC0 (dominio público)</td></tr>
@@ -113,10 +111,8 @@
   <tr><td>Tu nombre y tu correo de contacto</td><td>Revisar tu solicitud y escribirte sobre tu libro</td><td>Solo nosotros. Nunca aparecen en la app ni se ceden a nadie</td></tr>
 </table>
 <p><strong>Base legal:</strong> tu consentimiento, que das al marcar la casilla del formulario. Puedes retirarlo cuando quieras.</p>
-<p><strong>Dónde se guardan:</strong> en Cloud Firestore de Google Firebase, en servidores de la Unión Europea. Una vez al día se hace una copia de seguridad de esa base de datos en nuestra cuenta de Google Drive, y se guardan las copias de los últimos 30 días. Google actúa como encargado del tratamiento.</p>
-<p><strong>Correos:</strong> los avisos sobre tu libro (por ejemplo, que se ha aprobado o que ya aparece en la app) se envían automáticamente desde nuestra cuenta de Gmail, con Google Apps Script. Solo te escribimos sobre tu libro; nunca te enviaremos publicidad ni boletines.</p>
-<p><strong>Protección contra abusos:</strong> el formulario usa Firebase App Check con reCAPTCHA Enterprise de Google, que comprueba de forma invisible que el envío viene de nuestra web y no de un programa automático. Para ello Google recibe datos técnicos de tu navegador y de tu conexión (como la dirección IP), según la <a href="https://policies.google.com/privacy">política de privacidad de Google</a>. Antes de enviar, el formulario también consulta los libros ya publicados para comprobar que el tuyo no está repetido; esa consulta no incluye tus datos de contacto.</p>
-<p><strong>Cuánto tiempo:</strong> mientras tu libro esté en Lectoteca. Si no lo aprobamos o nos pides retirarlo, borramos tu solicitud y tus datos de contacto en un plazo máximo de 6 meses. Las copias de seguridad que pudieran contenerlos desaparecen solas a los 30 días.</p>
+<p><strong>Dónde se guardan:</strong> en Cloud Firestore de Google Firebase, en servidores de la Unión Europea. Google actúa como encargado del tratamiento.</p>
+<p><strong>Cuánto tiempo:</strong> mientras tu libro esté en Lectoteca. Si no lo aprobamos o nos pides retirarlo, borramos tu solicitud y tus datos de contacto en un plazo máximo de 6 meses.</p>
 <p><strong>Tus derechos:</strong> para corregir la ficha, retirar tu libro o borrar tus datos, escríbenos a <a href="mailto:sinocue.apps@gmail.com">sinocue.apps@gmail.com</a>. También puedes reclamar ante la Agencia Española de Protección de Datos.</p>
 </main>
 </body>
